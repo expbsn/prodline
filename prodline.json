@@ -118,6 +118,7 @@
     {"id": "build-in-public", "title": "Post build-in-public clips of the app's animations", "stage": "launch", "day": 8, "done": false},
     {"id": "threads-views", "title": "Turn on Threads views once the Meta app has the Threads API", "stage": "launch", "day": 8, "done": false},
     {"id": "file-stages", "title": "Define stages in prodline.json", "stage": "launch", "day": 24, "done": true},
-    {"id": "skip-stages", "title": "Let project creation skip stage planning", "stage": "launch", "day": 24, "done": true}
+    {"id": "skip-stages", "title": "Let project creation skip stage planning", "stage": "launch", "day": 24, "done": true},
+    {"id": "plan-file-errors", "title": "Say why a private repo's prodline.json can't be read", "stage": "launch", "day": 24, "done": true}
   ]
 }

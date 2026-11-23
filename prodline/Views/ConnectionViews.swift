@@ -387,7 +387,7 @@ struct GitHubFields: View {
                         Label(err, systemImage: "exclamationmark.triangle.fill")
                             .font(.ui(13, .medium)).foregroundStyle(Theme.danger)
                     } else {
-                        Label("No prodline.json yet", systemImage: "doc")
+                        Label("No prodline.json in the repo root", systemImage: "doc")
                             .font(.ui(13)).foregroundStyle(Theme.tertiary)
                     }
                 }
@@ -451,7 +451,7 @@ struct GitHubGuideView: View {
             item("link", "What to enter",
                  "`owner/repo` or the repo's github.com link. Public repos work without anything else.")
             item("key.fill", "Token (optional)",
-                 "Needed for private repos, and makes updates faster. Create a **fine-grained token**: Repository access → *Only select repositories* → this repo; Permissions → **Contents: Read** and **Issues: Read** (Metadata is added automatically). Nothing can be written with it. It's stored in this iPhone's Keychain, never in iCloud data.")
+                 "Needed for private repos, and makes updates faster. Create a **fine-grained token**: Repository access → *Only select repositories* → this repo; Repository permissions → set **Contents** and **Issues** to *Read-only* (Contents is what lets Prodline read prodline.json; Metadata is added automatically). Nothing can be written with it. It's stored in this iPhone's Keychain, never in iCloud data.")
             Link(destination: Self.tokenURL) {
                 Label("Create a token on GitHub", systemImage: "arrow.up.right.square")
                     .font(.ui(14, .semibold))

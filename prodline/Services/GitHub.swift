@@ -92,6 +92,18 @@ nonisolated struct GitHubSnapshot: Sendable, Equatable {
     var planFileError: String? = nil
 }
 
+/// A file with only stages and checkpoints is still a plan: "goals" can be left out.
+extension GitHubSnapshot.PlanFile {
+    private enum Keys: String, CodingKey { case version, stages, checkpoints, goals }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        version = try c.decodeIfPresent(Int.self, forKey: .version)
+        stages = try c.decodeIfPresent([FileStage].self, forKey: .stages)
+        checkpoints = try c.decodeIfPresent([Checkpoint].self, forKey: .checkpoints)
+        goals = try c.decodeIfPresent([MetricsPayload.RemoteGoal].self, forKey: .goals) ?? []
+    }
+}
+
 nonisolated enum GitHubError: LocalizedError, Equatable {
     case badRepo, notFound, unauthorized, rateLimited, http(Int), offline
 
@@ -123,7 +135,7 @@ nonisolated struct GitHubClient: Sendable {
         req.setValue(accept, forHTTPHeaderField: "Accept")
         req.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
         req.setValue("Prodline/1.0", forHTTPHeaderField: "User-Agent")
-        if let token, !token.isEmpty { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if hasToken, let token { req.setValue("Bearer \(token.trimmingCharacters(in: .whitespacesAndNewlines))", forHTTPHeaderField: "Authorization") }
         let data: Data, response: URLResponse
         do { (data, response) = try await session.data(for: req) } catch { throw GitHubError.offline }
         guard let http = response as? HTTPURLResponse else { return data }
@@ -158,7 +170,7 @@ nonisolated struct GitHubClient: Sendable {
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         req.setValue("Prodline/1.0", forHTTPHeaderField: "User-Agent")
         if let etag { req.setValue(etag, forHTTPHeaderField: "If-None-Match") }
-        if let token, !token.isEmpty { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if hasToken, let token { req.setValue("Bearer \(token.trimmingCharacters(in: .whitespacesAndNewlines))", forHTTPHeaderField: "Authorization") }
         let data: Data, response: URLResponse
         do { (data, response) = try await session.data(for: req) } catch { throw GitHubError.offline }
         guard let http = response as? HTTPURLResponse else { throw GitHubError.offline }
@@ -201,23 +213,54 @@ nonisolated struct GitHubClient: Sendable {
         async let milestonesData = get("/milestones", query: [.init(name: "state", value: "all"), .init(name: "per_page", value: "50")])
         async let issuesData = get("/issues", query: [.init(name: "state", value: "all"), .init(name: "per_page", value: "100")])
         async let commitsData = try? get("/commits", query: [.init(name: "per_page", value: "1")])
-        async let planData = try? get("/contents/prodline.json", accept: "application/vnd.github.raw+json")
+        async let planResult = planFile()
 
         let milestones = try decode([GitHubSnapshot.Milestone].self, try await milestonesData)
         let issues = try decode([GitHubSnapshot.Issue].self, try await issuesData).filter { $0.pull_request == nil }
         let readme = (await readmeData).flatMap { String(data: $0, encoding: .utf8) } ?? ""
         let lastCommit = (await commitsData).flatMap { try? decode([Commit].self, $0).first?.commit.committer?.date }
-        var plan: GitHubSnapshot.PlanFile?
-        var planError: String?
-        if let data = await planData {
-            do { plan = try decode(GitHubSnapshot.PlanFile.self, data) }
-            catch { planError = "prodline.json isn't valid: \(Self.describe(error))" }
-        }
+        let (plan, planError) = await planResult
         let log = commitsSince != nil ? await commitDates(since: commitsSince!) : []
         return GitHubSnapshot(description: repoInfo.description ?? "", readme: readme,
                               milestones: milestones, issues: issues, lastCommit: lastCommit ?? repoInfo.pushed_at,
                               planFile: plan, commitDates: log, planFileError: planError)
     }
+
+    static let cantReadFiles = "The token can't read this repo's files, so prodline.json is out of reach. On GitHub, edit the token: Repository permissions → Contents → Read-only."
+
+    /// prodline.json from the repo root. Only a repo without the file gives (nil, nil): any other failure
+    /// says why, so a token that can't read files isn't taken for a repo with no plan.
+    func planFile() async -> (plan: GitHubSnapshot.PlanFile?, error: String?) {
+        let raw = "application/vnd.github.raw+json"
+        var name = "prodline.json"
+        let data: Data
+        do {
+            data = try await get("/contents/prodline.json", accept: raw)
+        } catch GitHubError.notFound {
+            // A 404 can also mean the token can't read contents, or the file is named in another case:
+            // the root listing tells those apart from a repo without the file.
+            struct Entry: Decodable { var name: String; var path: String; var type: String }
+            let root: [Entry]
+            do { root = try decode([Entry].self, try await get("/contents")) }
+            catch GitHubError.http(403) { return (nil, Self.cantReadFiles) }
+            catch GitHubError.notFound where hasToken { return (nil, Self.cantReadFiles) }
+            catch { return (nil, nil) }
+            guard let other = root.first(where: { $0.type == "file" && $0.name.lowercased() == "prodline.json" }) else {
+                return (nil, nil)
+            }
+            name = other.name
+            do { data = try await get("/contents/" + other.path, accept: raw) }
+            catch { return (nil, "\(name) couldn't be loaded: \(error.localizedDescription)") }
+        } catch GitHubError.http(403) {
+            return (nil, Self.cantReadFiles)
+        } catch {
+            return (nil, "prodline.json couldn't be loaded: \(error.localizedDescription)")
+        }
+        do { return (try decode(GitHubSnapshot.PlanFile.self, data), nil) }
+        catch { return (nil, "\(name) isn't valid: \(Self.describe(error))") }
+    }
+
+    private var hasToken: Bool { !(token ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     static func describe(_ error: Error) -> String {
         switch error {

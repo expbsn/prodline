@@ -88,7 +88,8 @@ enum GoalEngine {
             applyPlan(plan, project: project, context: context)
             return
         }
-        if snap.planFileError != nil { return }  // a broken file keeps what we have until it's fixed
+        // A file that can't be read keeps what came from it until it can; otherwise GitHub syncs as usual.
+        if snap.planFileError != nil && project.followsPlanFile { return }
         if project.followsPlanFile {
             // The file was removed: its open goals go, and the project plans normally again.
             project.followsPlanFile = false

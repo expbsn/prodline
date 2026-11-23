@@ -23,7 +23,7 @@ curl -X POST -H "Authorization: Bearer ss_live_demo" -d '{"type":"sale","amount"
 curl -X POST -H "Authorization: Bearer hh_live_demo" -d '{"type":"viral"}' localhost:8787/projects/habit-hero/events
 ```
 
-Habit Hero's API also returns **goals** (checkpoint 3 + a `signups` metric goal). Side Shop links the mock **GitHub** repo `demo/side-shop` (milestones, issues, README, a 3-day-old last commit), served under `/github`; the demo loader points the app there. `demo/staged` (linked by no demo project) has a prodline.json with its own stages: type it into the create flow's GitHub field to plan from the file.
+Habit Hero's API also returns **goals** (checkpoint 3 + a `signups` metric goal). Side Shop links the mock **GitHub** repo `demo/side-shop` (milestones, issues, README, a 3-day-old last commit), served under `/github`; the demo loader points the app there. `demo/staged` (linked by no demo project) has a prodline.json with its own stages: type it into the create flow's GitHub field to plan from the file. `demo/nocontents` is the same repo behind a token that can't read files (403 on contents), and `demo/cased` names the file `Prodline.json`.
 
 ```bash
 curl -X POST -H "Authorization: Bearer hh_live_demo" -d '{"type":"goal","id":"onboarding","done":true}' localhost:8787/projects/habit-hero/events

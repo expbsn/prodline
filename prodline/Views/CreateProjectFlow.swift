@@ -692,6 +692,8 @@ struct CreateProjectFlow: View {
         useRepoStages(snap.planFile)
         if let error = snap.planFileError {
             repoStagesNote = "prodline.json in \(ref.slug) couldn't be read: \(error) Plan the stages here, or fix the file and come back to this step."
+        } else if snap.planFile == nil {
+            repoStagesNote = "No prodline.json in the root of \(ref.slug)'s default branch, so plan the stages here."
         } else if let file = snap.planFile, (file.stages ?? []).isEmpty {
             repoStagesNote = "prodline.json in \(ref.slug) lists no stages, so plan them here. Add a \"stages\" list to the file to plan them there instead."
         }

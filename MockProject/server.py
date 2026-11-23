@@ -18,7 +18,7 @@ Endpoints
                                    {"type": "close_issue" | "reopen_issue", "number": 12}   (mock GitHub)
 
     Mock GitHub API (point the app's githubAPIBase at http://host:port/github):
-    GET  /github/repos/demo/<repo>[/readme|/milestones|/issues|/commits|/contents/prodline.json]
+    GET  /github/repos/demo/<repo>[/readme|/milestones|/issues|/commits|/contents[/prodline.json]]
     POST /projects/<slug>/events   {"type": "plan_goal", "id": "launch-post", "done": true}   (edits the mock prodline.json)
 
 All project endpoints need  Authorization: Bearer <key>.  No third-party dependencies.
@@ -116,6 +116,9 @@ GITHUB = {
         },
     },
 }
+# The staged plan behind a token that can't read files, and under a differently cased name.
+GITHUB["nocontents"] = {**GITHUB["staged"], "no_contents": True}
+GITHUB["cased"] = {**GITHUB["staged"], "plan_name": "Prodline.json"}
 
 
 def iso(dt):
@@ -252,6 +255,12 @@ class Handler(BaseHTTPRequestHandler):
         res = parts[4] if len(parts) > 4 else ""
         if res == "":
             return self.send_json(200, {**repo["repo"], "pushed_at": _days_ago(repo["last_commit_days_ago"])})
+        if res in ("readme", "contents") and repo.get("no_contents"):
+            # A fine-grained token without Contents: Read.
+            return self.send_json(403, {"message": "Resource not accessible by personal access token"})
+        if res == "contents" and len(parts) == 5:
+            names = ["README.md"] + ([repo.get("plan_name", "prodline.json")] if "plan" in repo else [])
+            return self.send_json(200, [{"name": n, "path": n, "type": "file"} for n in names])
         if res == "readme":
             data = repo["readme"].encode()
             self.send_response(200)
@@ -263,8 +272,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(200, repo["milestones"])
         if res == "issues":
             return self.send_json(200, [github_issue(parts[3], i) for i in repo["issues"]])
-        if res == "contents" and len(parts) > 5 and parts[5] == "prodline.json":
-            if "plan" not in repo:
+        if res == "contents" and len(parts) > 5:
+            if "plan" not in repo or parts[5] != repo.get("plan_name", "prodline.json"):
                 return self.send_json(404, {"message": "Not Found"})
             data = json.dumps(repo["plan"]).encode()
             self.send_response(200)

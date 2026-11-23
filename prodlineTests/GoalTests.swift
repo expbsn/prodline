@@ -266,6 +266,21 @@ struct GoalIntegrationTests {
         }
     }
 
+    @Test func planFileFailuresSayWhy() async throws {
+        let base = URL(string: MockServer.base! + "/github")!
+        // A token without Contents: Read isn't taken for a repo without the file.
+        let locked = try await GitHubClient(repo: GitHubRepoRef("demo/nocontents")!, token: "t", base: base).fetch()
+        #expect(locked.planFile == nil)
+        #expect(locked.planFileError == GitHubClient.cantReadFiles)
+        // Prodline.json in the root is still the plan.
+        let cased = try await GitHubClient(repo: GitHubRepoRef("demo/cased")!, base: base).fetch()
+        #expect(cased.planFile?.stages?.count == 4)
+        #expect(cased.planFileError == nil)
+        // A repo with no file: nothing to report.
+        let none = try await GitHubClient(repo: GitHubRepoRef("demo/side-shop")!, base: base).planFile()
+        #expect(none.error == nil)
+    }
+
     @Test func apiGoalsFlowIntoCheckpoints() async throws {
         let ctx = try makeContext()
         let profile = Profile()

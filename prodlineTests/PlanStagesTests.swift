@@ -39,6 +39,29 @@ struct PlanStagesTests {
         #expect(plan.goals[0].stage == "beta")
     }
 
+    @Test func aFileWithoutGoalsIsStillAPlan() throws {
+        let plan = try decode(#"{"stages":[{"name":"Build","days":5}],"checkpoints":[{"stage":"build","title":"Done"}]}"#)
+        #expect(plan.goals.isEmpty)
+        #expect(plan.stages?.count == 1)
+    }
+
+    @Test func anUnreadableFileOnlyHoldsAProjectThatFollowsIt() throws {
+        let (ctx, p) = try setup(start: today)
+        var snap = GitHubSnapshot(description: "", readme: "", milestones: [],
+                                  issues: [.init(number: 1, title: "Ship it", state: "open", html_url: "", labels: [.init(name: "prodline")])],
+                                  lastCommit: nil, planFile: nil, planFileError: GitHubClient.cantReadFiles)
+        GoalEngine.syncGitHub(snap, project: p, context: ctx)
+        #expect(p.sortedMilestones.flatMap { $0.goals ?? [] }.contains { $0.title == "Ship it" })
+        snap.planFileError = nil
+        snap.planFile = try decode(file)
+        GoalEngine.syncGitHub(snap, project: p, context: ctx)
+        snap.planFile = nil
+        snap.planFileError = GitHubClient.cantReadFiles
+        GoalEngine.syncGitHub(snap, project: p, context: ctx)
+        #expect(p.followsPlanFile)
+        #expect(p.stagesFromFile)
+    }
+
     @Test func fileStagesReplaceTheProjectsAndPlaceCheckpointsByStage() throws {
         let (ctx, p) = try setup(start: today)
         GoalEngine.applyPlan(try decode(file), project: p, context: ctx)
