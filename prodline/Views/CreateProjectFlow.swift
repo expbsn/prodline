@@ -340,7 +340,7 @@ struct CreateProjectFlow: View {
                 Text("Starts").font(.ui(17, .semibold)).foregroundStyle(Theme.ink)
                 Spacer()
                 DatePicker("", selection: $startDate, in: Date.now.startOfDay..., displayedComponents: .date)
-                    .labelsHidden().tint(accent.base)
+                    .labelsHidden().tint(accent.mark)
             }
             .card(padding: 16, radius: 22)
             if readingRepo {
@@ -546,7 +546,7 @@ struct CreateProjectFlow: View {
                         plan[k].day = min(max(0, Date.days(from: span.start, to: new)), span.stage.days - 1)
                         plan = StageEngine.numbered(plan, stages: stages)
                     }), in: span.start...span.plannedLastDay, displayedComponents: .date)
-                    .labelsHidden().tint(accent.base)
+                    .labelsHidden().tint(accent.mark)
                 Button {
                     Haptics.soft()
                     withAnimation(.snappy) {

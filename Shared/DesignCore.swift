@@ -124,6 +124,10 @@ struct Accent: Equatable, Hashable {
     /// so in dark mode they turn a soft grey, with dark text on top.
     var isNearBlack: Bool { luminance < 0.06 }
 
+    /// Near-white accents (the far end of the brightness slider) would vanish on a light page, so their
+    /// washes go grey and text in the accent becomes the ink color.
+    var isNearWhite: Bool { luminance > 0.8 }
+
     /// The app's own neutral (chips, buttons on Me…) rather than a project color: near-white in dark mode.
     var isNeutral: Bool { hex == 0x1C1C1E }
 
@@ -131,6 +135,10 @@ struct Accent: Equatable, Hashable {
         if isNeutral { return Color(light: hex, dark: 0xF5F5F7) }
         return isNearBlack ? Color(light: hex, dark: 0xAEAEB2) : Color(hex: hex)
     }
+
+    /// The accent for marks drawn on the page (bars, rings, checks, toggles): a near-white one turns
+    /// grey in light mode, where white on the page would vanish. Text on it stays `on`.
+    var mark: Color { isNearWhite ? Color(light: 0xAEAEB2, dark: hex) : base }
 
     /// Darker shade for the 3D edge of buttons.
     var dark: Color {
@@ -152,8 +160,9 @@ struct Accent: Equatable, Hashable {
 
     private func wash(light: CGFloat, dark: CGFloat) -> Color {
         let darkHex = isNeutral ? 0xF5F5F7 : isNearBlack ? 0xAEAEB2 : hex
+        let lightHex = isNearWhite ? 0x8E8E93 : hex
         return Color(PlatformColor.dynamic { $0
-            ? PlatformColor(hex: darkHex).withAlphaComponent(dark) : PlatformColor(hex: hex).withAlphaComponent(light) })
+            ? PlatformColor(hex: darkHex).withAlphaComponent(dark) : PlatformColor(hex: lightHex).withAlphaComponent(light) })
     }
 
     var luminance: Double {
@@ -168,7 +177,7 @@ struct Accent: Equatable, Hashable {
     var on: Color { luminance > 0.55 ? Theme.inkFixed : isNearBlack ? Theme.inverse : .white }
 
     /// Text-safe version of the accent on the page (yellow gets darkened; near-black follows the text color).
-    var text: Color { luminance > 0.55 ? dark : isNearBlack ? Theme.ink : base }
+    var text: Color { isNearWhite || isNearBlack ? Theme.ink : luminance > 0.55 ? dark : base }
 }
 
 // MARK: - Typography

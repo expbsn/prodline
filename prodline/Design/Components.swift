@@ -214,7 +214,7 @@ struct Chip: View {
                 .foregroundStyle(isOn ? accent.on : Theme.inkSoft)
                 .padding(.horizontal, 12)
                 .frame(minWidth: 40, minHeight: 40)
-                .background(Capsule().fill(isOn ? accent.base : Theme.card))
+                .background(Capsule().fill(isOn ? accent.mark : Theme.card))
                 .overlay(Capsule().strokeBorder(isOn ? .clear : Theme.line, lineWidth: 1.5))
         }
         .buttonStyle(PressableStyle(scale: 0.92))
@@ -233,7 +233,7 @@ struct ChunkyProgressBar: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.line)
-                Capsule().fill(color ?? accent.base)
+                Capsule().fill(color ?? accent.mark)
                     .frame(width: max(height, geo.size.width * min(max(value, 0), 1)))
                     .overlay(alignment: .top) {
                         Capsule().fill(.white.opacity(0.32))
@@ -275,7 +275,7 @@ struct ChunkySlider: View {
     }
 
     var body: some View {
-        let tint = color ?? accent.base
+        let tint = color ?? accent.mark
         GeometryReader { geo in
             let w = geo.size.width
             let span = CGFloat(range.upperBound - range.lowerBound)

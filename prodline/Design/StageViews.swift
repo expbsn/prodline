@@ -50,7 +50,7 @@ struct StageListEditor: View {
                 Text("\(i + 1)")
                     .font(.ui(13, .bold)).foregroundStyle(accent.on)
                     .frame(width: 24, height: 24)
-                    .background(Circle().fill(accent.base))
+                    .background(Circle().fill(accent.mark))
                 TextField("", text: Binding(get: { stages[safe: i]?.name ?? "" },
                                             set: { if stages.indices.contains(i) { stages[i].name = $0 } }),
                           prompt: Text("Stage name").foregroundStyle(Theme.tertiary))
@@ -115,7 +115,7 @@ struct StageListEditor: View {
 
     private func finishedRow(_ stage: Stage) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(accent.base)
+            Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(accent.mark)
             VStack(alignment: .leading, spacing: 2) {
                 Text(stage.name).font(.ui(16, .semibold)).foregroundStyle(Theme.ink)
                 Text("Done \(stage.finishedAt?.dayMonth ?? "")").font(.ui(13)).foregroundStyle(Theme.secondary)
@@ -149,10 +149,10 @@ struct StageTimelineBar: View {
                 ForEach(spans) { span in
                     let segment = w * CGFloat(Double(span.length) / total)
                     ZStack(alignment: .leading) {
-                        Capsule().fill(accent.base.opacity(span.state == .done ? 1 : 0.28))
+                        Capsule().fill(accent.mark.opacity(span.state == .done ? 1 : 0.28))
                         if span.state == .current {
                             let done = min(1, max(0, Double(span.day(on: today) - 1) / Double(span.length)))
-                            Capsule().fill(span.daysOver(on: today) > 0 ? Theme.danger : accent.base)
+                            Capsule().fill(span.daysOver(on: today) > 0 ? Theme.danger : accent.mark)
                                 .frame(width: max(height, segment * done))
                         }
                     }

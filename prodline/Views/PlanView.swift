@@ -199,7 +199,7 @@ struct DeadlineRow: View {
             Spacer(minLength: 0)
             if milestone.isDone {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 28))
-                    .foregroundStyle(milestone.project?.accent.base ?? Theme.success)
+                    .foregroundStyle(milestone.project?.accent.mark ?? Theme.success)
             } else if milestone.hasGoals {
                 // Goal-driven checkpoints complete themselves; open the project to work the list.
                 Button(action: onOpen) { GoalRing(milestone: milestone) }
@@ -236,7 +236,7 @@ struct GoalRing: View {
         ZStack {
             Circle().stroke(Theme.line, lineWidth: 4)
             Circle().trim(from: 0, to: gs.isEmpty ? 0 : Double(done) / Double(gs.count))
-                .stroke(accent.base, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .stroke(accent.mark, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text("\(done)/\(gs.count)").font(.display(14, 750)).foregroundStyle(Theme.ink)
         }

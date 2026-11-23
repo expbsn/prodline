@@ -333,12 +333,12 @@ struct ProjectDetailView: View {
                     Chart(Array(series.enumerated()), id: \.offset) { _, s in
                         AreaMark(x: .value("Time", s.date), y: .value(Stat.title(current), s.value))
                             .interpolationMethod(.linear)
-                            .foregroundStyle(LinearGradient(colors: [accent.base.opacity(0.32), accent.base.opacity(0)],
+                            .foregroundStyle(LinearGradient(colors: [accent.mark.opacity(0.32), accent.mark.opacity(0)],
                                                             startPoint: .top, endPoint: .bottom))
                         LineMark(x: .value("Time", s.date), y: .value(Stat.title(current), s.value))
                             .interpolationMethod(.linear)
                             .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                            .foregroundStyle(accent.base)
+                            .foregroundStyle(accent.mark)
                     }
                     .chartYAxis {
                         AxisMarks(position: .trailing) { v in
@@ -392,7 +392,7 @@ struct ProjectDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(selected ? accent.base : Theme.background))
+                .fill(selected ? accent.mark : Theme.background))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             #if os(iOS)
             .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -719,13 +719,13 @@ struct MilestoneLine: View {
                             // Progress ring: the checkpoint closes when the ring does.
                             Circle().stroke(Theme.line, lineWidth: 3)
                             Circle().trim(from: 0, to: progress)
-                                .stroke(accent.base, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .stroke(accent.mark, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                         } else {
-                            Circle().strokeBorder(milestone.isDone ? accent.base : Theme.tertiary, lineWidth: 2.5)
+                            Circle().strokeBorder(milestone.isDone ? accent.mark : Theme.tertiary, lineWidth: 2.5)
                         }
                         if milestone.isDone {
-                            Circle().fill(accent.base)
+                            Circle().fill(accent.mark)
                             Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy)).foregroundStyle(accent.on)
                                 .transition(.scale.combined(with: .opacity))
                         }
@@ -797,9 +797,9 @@ struct MilestoneLine: View {
             Button { onToggleGoal(g) } label: {
                 ZStack {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(g.isDone ? accent.base : Theme.tertiary, lineWidth: 2)
+                        .strokeBorder(g.isDone ? accent.mark : Theme.tertiary, lineWidth: 2)
                     if g.isDone {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous).fill(accent.base)
+                        RoundedRectangle(cornerRadius: 6, style: .continuous).fill(accent.mark)
                         Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundStyle(accent.on)
                     }
                 }
