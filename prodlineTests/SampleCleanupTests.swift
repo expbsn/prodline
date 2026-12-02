@@ -45,4 +45,21 @@ struct SampleCleanupTests {
         let v = sample.values(at: .now)
         #expect(!SampleMetricsClient.produced(seed: seed + 1, visits: v.0, social: v.1, revenue: v.2))
     }
+
+    /// NK-Ampel's API dates today's history point at 23:59: live points still go in between.
+    @Test func aHistoryPointLaterTodayDoesNotHoldBackLivePoints() async throws {
+        let ctx = try makeContext()
+        let now = Calendar.current.startOfDay(for: .now).addingTimeInterval(12 * 3600)
+        let p = Project(name: "P", accentHex: 0xFDF8EE, startDate: now.adding(days: -9), buildDays: 10, observeDays: 28)
+        ctx.insert(p)
+        let endOfDay = Calendar.current.startOfDay(for: now).addingTimeInterval(86_400 - 60)
+        let client = FakeClient { n in
+            payload(asOf: now.addingTimeInterval(Double(n - 1) * 20 * 60), visits: Double(10 + n),
+                    history: [.init(asOf: endOfDay, metrics: [.init(key: "visits", value: 19)])])
+        }
+        let r = DataRefresher { _ in (client, false) }
+        await r.refresh(projects: [p], context: ctx, force: true, now: now)
+        await r.refresh(projects: [p], context: ctx, force: true, now: now.addingTimeInterval(20 * 60))
+        #expect(p.snapshots?.count == 3) // the 23:59 point and both live ones
+    }
 }

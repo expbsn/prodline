@@ -151,7 +151,9 @@ final class DataRefresher {
     func store(_ payload: MetricsPayload, in project: Project, context: ModelContext) {
         let existing = project.snapshots ?? []
         var known = Set(existing.map { Int($0.date.timeIntervalSince1970 / 60) })
-        var newest = existing.map(\.date).max()
+        // Only points up to now count: an API that dates today's history point at 23:59 would otherwise hold
+        // back every live point until tomorrow.
+        var newest = existing.map(\.date).filter { $0 <= payload.asOf }.max()
 
         // Backfill history the server provides (deduplicated per minute).
         for point in (payload.history ?? []).sorted(by: { $0.asOf < $1.asOf }) {
@@ -160,7 +162,7 @@ final class DataRefresher {
             known.insert(minute)
             insert(MetricSnapshot(date: point.asOf, visits: point.value(.visits), socialViews: point.value(.socialViews),
                                   revenue: point.value(.revenue), extras: point.metrics.extras), into: project, context: context)
-            newest = max(newest ?? point.asOf, point.asOf)
+            if point.asOf <= payload.asOf { newest = max(newest ?? point.asOf, point.asOf) }
         }
 
         // Throttle stored live points so the synced history stays small.
