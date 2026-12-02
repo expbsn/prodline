@@ -5,6 +5,8 @@ import Charts
 struct MomentumCard: View {
     let project: Project
     var onConnect: () -> Void = {}
+    /// Set where the card shares its spot with Traction: the title then switches between the two.
+    var view: Binding<StatsCard>? = nil
     @Environment(\.accent) private var accent
     @State private var stat: Stat = .commits
 
@@ -13,10 +15,14 @@ struct MomentumCard: View {
     var body: some View {
         let m = Momentum.make(project: project)
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Momentum").cardTitle(24).foregroundStyle(Theme.ink)
-                Spacer()
-                Text("Day \(m.elapsedDays) of \(m.buildLength)").eyebrow(size: 10)
+            if let view {
+                StatsCardHeader(view: view) { Text("Day \(m.elapsedDays) of \(m.buildLength)").eyebrow(size: 10) }
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Momentum").cardTitle(24).foregroundStyle(Theme.ink)
+                    Spacer()
+                    Text("Day \(m.elapsedDays) of \(m.buildLength)").eyebrow(size: 10)
+                }
             }
             HStack(spacing: 8) {
                 tile(.commits, symbol: "chevron.left.forwardslash.chevron.right",
@@ -149,6 +155,61 @@ struct MomentumCard: View {
             return m.goalsTotal == 0 ? "No goals yet." : left == 0 ? "Every goal of the build is done." : "\(left) goal\(left == 1 ? "" : "s") left before launch."
         case .active:
             return "Days with a commit or a finished goal."
+        }
+    }
+}
+
+/// The project screen's numbers card: Momentum (is it moving?) or Traction (is anyone coming?).
+enum StatsCard: Hashable {
+    case momentum, traction
+
+    var title: String { self == .momentum ? "Momentum" : "Traction" }
+
+    /// The one the current stage calls for: Momentum up to the end of the launch stage, Traction after.
+    static func suggested(for project: Project) -> StatsCard {
+        let phase = project.phase()
+        return phase == .building || phase == .upcoming ? .momentum : .traction
+    }
+}
+
+/// The card's title doubles as its switch: the shown card's name in ink, the other one greyed beside it.
+struct StatsCardHeader<Trailing: View>: View {
+    @Binding var view: StatsCard
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                titles
+                Spacer(minLength: 0)
+                trailing
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                titles
+                trailing
+            }
+        }
+    }
+
+    private var titles: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            ForEach([StatsCard.momentum, .traction], id: \.self) { card in
+                let on = card == view
+                Button {
+                    guard !on else { return }
+                    Haptics.select()
+                    withAnimation(.snappy) { view = card }
+                } label: {
+                    Text(card.title)
+                        .cardTitle(22)
+                        .foregroundStyle(on ? Theme.ink : Theme.tertiary)
+                        .fixedSize()
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityHint(on ? "" : "Shows \(card.title) instead")
+            }
         }
     }
 }

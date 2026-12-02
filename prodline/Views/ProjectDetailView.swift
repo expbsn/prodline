@@ -17,6 +17,8 @@ struct ProjectDetailView: View {
 
     /// The selected tile's key; falls back to the first shown one.
     @State private var metric = ""
+    /// Momentum or Traction when picked by hand; nil follows the stage.
+    @State private var statsPick: StatsCard?
     @State private var showEdit = false
     @State private var showConnection = false
     @State private var showCriteria = false
@@ -67,11 +69,12 @@ struct ProjectDetailView: View {
                                     onUndo: undoVerdict)
                     }
                     timelineCard
-                    // Building: is it moving? Shipped: is anyone coming?
-                    if project.phase() == .building || project.phase() == .upcoming {
-                        MomentumCard(project: project, onConnect: { showConnection = true })
+                    // Building: is it moving? Shipped: is anyone coming? The stage picks, the title switches.
+                    if statsView.wrappedValue == .momentum {
+                        MomentumCard(project: project, onConnect: { showConnection = true }, view: statsView)
+                            .transition(.opacity)
                     } else {
-                        metricsCard
+                        metricsCard.transition(.opacity)
                     }
                     if project.phase() != .upcoming && !VerdictEngine.isDue(project) {
                         SuccessCard(project: project, onSetTargets: { showCriteria = true }, onDecide: { showVerdict = true },
@@ -297,6 +300,13 @@ struct ProjectDetailView: View {
 
     // MARK: Metrics
 
+    /// The card shown in the numbers spot. Picking the one the stage suggests clears the pick, so it follows the stage again.
+    private var statsView: Binding<StatsCard> {
+        let suggested = StatsCard.suggested(for: project)
+        return Binding(get: { statsPick ?? suggested },
+                       set: { statsPick = $0 == suggested ? nil : $0 })
+    }
+
     private var metricsCard: some View {
         let points = project.sortedSnapshots
         let available = refresher.availableMetrics(for: project)
@@ -304,11 +314,7 @@ struct ProjectDetailView: View {
         let current = shown.contains(metric) ? metric : (shown.first ?? MetricKey.visits.rawValue)
         let extras = refresher.extras(for: project).filter { !shown.contains($0.key) }
         return VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Traction").display(24, 700).foregroundStyle(Theme.ink)
-                Spacer()
-                statusLabel
-            }
+            StatsCardHeader(view: statsView) { statusLabel }
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     ForEach(shown, id: \.self) { key in
