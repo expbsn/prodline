@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy policy · Prodline</title>
-  <meta name="description" content="How Prodline handles your data: no account, no tracking, your projects stay on your iPhone and in your iCloud.">
+  <meta name="description" content="How Prodline handles your data: no account, no tracking, your projects stay on your devices and in your iCloud.">
   <meta name="theme-color" content="#07080B">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://prodline.build/privacy">
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Prodline">
   <meta property="og:url" content="https://prodline.build/privacy">
   <meta property="og:title" content="Privacy policy · Prodline">
-  <meta property="og:description" content="How Prodline handles your data: no account, no tracking, your projects stay on your iPhone and in your iCloud.">
+  <meta property="og:description" content="How Prodline handles your data: no account, no tracking, your projects stay on your devices and in your iCloud.">
   <meta property="og:image" content="https://prodline.build/img/og-apps.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -42,7 +42,7 @@
   <main class="doc">
     <p class="eyebrow">Privacy policy</p>
     <h1>Your projects stay yours.</h1>
-    <p class="lede">Effective October 19, 2026. This policy covers the Prodline iPhone app, its widgets and Live Activities, the instant-updates relay and this website.</p>
+    <p class="lede">Effective October 19, 2026. This policy covers the Prodline apps for iPhone and Mac, its widgets and Live Activities, the instant-updates relay and this website.</p>
 
     <article class="policy">
       <h2>Who's responsible</h2>
@@ -51,18 +51,18 @@
       <h2>The short version</h2>
       <ul>
         <li>No account, no ads, no analytics SDKs, no tracking.</li>
-        <li>Your projects, goals and numbers live on your iPhone and in your own private iCloud.</li>
-        <li>API keys stay in the iOS Keychain and go only to the service they belong to. Social sign-ins pass through our relay once and aren't kept there.</li>
+        <li>Your projects, goals and numbers live on your iPhone or Mac and in your own private iCloud.</li>
+        <li>API keys stay in the Keychain and go only to the service they belong to. Social sign-ins pass through our relay once and aren't kept there.</li>
         <li>The optional relay keeps only what it needs to send pushes to your device.</li>
         <li>Launch-email addresses are used for one email when Prodline is on the App Store, and nothing else.</li>
       </ul>
 
       <h2>Data on your device and in iCloud</h2>
-      <p>Projects, checkpoints, goals, metrics, cover photos and your progress (streak, XP) are stored on your iPhone with Apple's SwiftData and synced through your private iCloud database (CloudKit). Apple stores this data; we can't read it. Widgets and Live Activities read a copy that stays on the device.</p>
+      <p>Projects, checkpoints, goals, metrics, cover photos and your progress (streak, XP) are stored on your devices with Apple's SwiftData and synced through your private iCloud database (CloudKit). Apple stores this data; we can't read it. Widgets and Live Activities read a copy that stays on the device.</p>
 
       <h2>Keys and connected services</h2>
-      <p>When you connect a service such as Stripe, App Store Connect, YouTube or GitHub, the key or token you enter is stored in the iOS Keychain (and your iCloud Keychain if it's on). The app calls each service directly from your iPhone to fetch your numbers or repository data. Those requests are handled under that service's own privacy policy. Prodline doesn't send your keys or the fetched data to any server of ours.</p>
-      <p>TikTok and Instagram only issue access to a server that holds Prodline's app credentials, so signing in to them goes through Prodline's relay: it receives the sign-in code from the service, exchanges it for read-only tokens, and holds them for at most a few minutes until your iPhone collects them, then deletes them. For TikTok, the relay also renews the token about once a day when your iPhone asks; it passes the new token straight back and doesn't store it. After that, the app talks to these services directly, like the others.</p>
+      <p>When you connect a service such as Stripe, App Store Connect, YouTube or GitHub, the key or token you enter is stored in the Keychain (and your iCloud Keychain if it's on). The app calls each service directly from your device to fetch your numbers or repository data. Those requests are handled under that service's own privacy policy. Prodline doesn't send your keys or the fetched data to any server of ours.</p>
+      <p>TikTok and Instagram only issue access to a server that holds Prodline's app credentials, so signing in to them goes through Prodline's relay: it receives the sign-in code from the service, exchanges it for read-only tokens, and holds them for at most a few minutes until your device collects them, then deletes them. For TikTok, the relay also renews the token about once a day when your device asks; it passes the new token straight back and doesn't store it. After that, the app talks to these services directly, like the others.</p>
 
       <h2>Instant updates relay (optional)</h2>
       <p>If instant updates are on, the app registers with Prodline's relay, which runs on Cloudflare Workers. The relay stores:</p>
@@ -74,10 +74,10 @@
       <p>It uses this only to send pushes to your device. Schedule entries are replaced each time your device updates them and removed once used. GitHub webhook contents are not stored. Turn the relay off under Me → Configuration, and ask us to delete your entries at any time.</p>
 
       <h2>Notifications</h2>
-      <p>All notifications (reminders, streak nudges, weekly wraps and win notifications) are created on your iPhone. With instant updates on, the relay sends silent pushes through Apple's push service to wake the app, and starts deadline Live Activities while the app is closed; those pushes carry only the webhook ID, repository name, event type and number of commits, or the deadline details listed above.</p>
+      <p>All notifications (reminders, streak nudges, weekly wraps and win notifications) are created on your device. With instant updates on, the relay sends silent pushes through Apple's push service to wake the app, and starts deadline Live Activities while the app is closed; those pushes carry only the webhook ID, repository name, event type and number of commits, or the deadline details listed above.</p>
 
       <h2>On-device suggestions</h2>
-      <p>Suggested goals are drafted on your iPhone with Apple Intelligence. Nothing is sent to us.</p>
+      <p>Suggested goals are drafted on your device with Apple Intelligence. Nothing is sent to us.</p>
 
       <h2>This website and the launch email</h2>
       <p>The website uses no cookies and no analytics. If you leave your email for the launch, we store your address, the time and which link brought you (for example "reddit"), on Cloudflare, to send you one email when Prodline is on the App Store. We don't share it or use it for marketing. Ask us and we'll delete it. Clicks on the TestFlight beta link are counted per link, without anything that identifies you.</p>

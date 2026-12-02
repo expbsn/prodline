@@ -1,17 +1,17 @@
 # Prodline
 
-> Prodline is an iPhone app (with a Mac app) for indie hackers and anyone building side projects. It turns each project into a short build with checkpoints and goals, keeps a daily streak, pulls in real numbers (revenue, visitors, downloads) from Stripe and 24 more services, and ends each run with a keep, pivot or kill decision. Free; currently in beta on TestFlight.
+> Prodline is an iPhone and Mac app for indie hackers and anyone building side projects. It turns each project into a short build with checkpoints and goals, keeps a daily streak, pulls in real numbers (revenue, visitors, downloads) from Stripe and 24 more services, and ends each run with a keep, pivot or kill decision. Free; currently in beta on TestFlight.
 
 ## Key facts
 
 - What it is: a side project tracker. Each project gets stages (for example Build, Launch, Observe), checkpoints with deadlines, and goals; the last stage can end with a keep, pivot or kill decision against targets you set (like 1,000 visitors or $200 revenue).
 - Who it's for: indie hackers, solo founders and people with more side project ideas than finished projects.
-- Platform: iPhone with iOS 26 or later. Home Screen and Lock Screen widgets; deadline Live Activities on the Lock Screen and in the Dynamic Island.
-- Price and status: free during the beta. The beta is open on TestFlight: https://testflight.apple.com/join/QjY366XF. The App Store version is coming.
-- Numbers: revenue, visits, downloads, deploys, views, subscribers and followers come in on their own, every 30 seconds while the app is open and in the background when iOS allows it.
+- Platforms: iPhone with iOS 26 or later and Mac with macOS 26 or later, the same projects on both through iCloud. iPhone: Home Screen and Lock Screen widgets, deadline Live Activities on the Lock Screen and in the Dynamic Island. Mac: a menu bar item.
+- Price and status: free during the beta. The beta is open on TestFlight for iPhone and Mac: https://testflight.apple.com/join/QjY366XF. The App Store version is coming.
+- Numbers: revenue, visits, downloads, deploys, views, subscribers and followers come in on their own, every 30 seconds while the app is open and in the background when the system allows it.
 - Integrations (25): Stripe, App Store Connect, RevenueCat, YouTube, TikTok, Instagram, Lemon Squeezy, Gumroad, Shopify, Paddle, Polar, Plausible, PostHog, Fathom Analytics, Simple Analytics, Umami, Vercel, Netlify, Kit, Buttondown, beehiiv, npm, Hacker News, Product Hunt and Bluesky. Plus GitHub (plan, issues, commits) and a custom JSON endpoint for anything else.
 - GitHub: a `prodline.json` file in the repo root holds the project's stages, checkpoints and goals; goals tick themselves when a commit marks them done. An optional webhook syncs the app within seconds of a push.
-- Privacy: no account, no ads, no analytics SDKs, no tracking. Projects stay on the iPhone and in the user's own private iCloud database; API keys stay in the iOS Keychain and go only to the service they belong to.
+- Privacy: no account, no ads, no analytics SDKs, no tracking. Projects stay on the user's devices and in their own private iCloud database; API keys stay in the Keychain and go only to the service they belong to.
 - Contact: info@prodline.build (support), inquiries@prodline.build (press and business).
 
 ## Pages
