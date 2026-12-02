@@ -122,7 +122,7 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
 .links a:hover { background: rgba(255,255,255,.12); color: var(--white); }
 
 /* Header: the headline centered over the two apps. The backdrop is dark with a faint dot grid (the
-   logo's rhythm) and the apps' own colors glowing behind them: blue behind the Mac, green behind the iPhone. */
+   logo's rhythm) and the apps' own colors glowing behind them: both green, like the apps' Habit Hero. */
 .header {
   position: relative;
   margin-top: calc(-1 * var(--nav-h));
@@ -151,7 +151,7 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   mask-image: radial-gradient(70% 62% at 50% 34%, #000 0%, rgba(0,0,0,.5) 55%, transparent 100%);
 }
 .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0; animation: glow 2.4s ease .5s forwards; }
-.glow.blue { left: 50%; top: 52%; width: min(980px, 82vw); height: min(520px, 46vw); translate: -56% 0; background: radial-gradient(closest-side, rgba(58,107,240,.42), rgba(58,107,240,.12) 60%, transparent); }
+.glow.wide { left: 50%; top: 52%; width: min(980px, 82vw); height: min(520px, 46vw); translate: -56% 0; background: radial-gradient(closest-side, rgba(70,181,0,.3), rgba(70,181,0,.08) 60%, transparent); }
 .glow.green { left: 50%; top: 64%; width: min(520px, 46vw); height: min(520px, 46vw); translate: 34% 0; background: radial-gradient(closest-side, rgba(88,204,2,.34), rgba(88,204,2,.08) 60%, transparent); }
 @keyframes glow { to { opacity: 1; } }
 .header-in {
@@ -179,7 +179,22 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   margin: clamp(48px, 5vw, 72px) auto 0;
   perspective: 2400px;
 }
-.mac { width: 90cqw; margin-right: auto; animation: rise 1.6s cubic-bezier(.2,.7,.2,1) .55s both; transform-origin: 50% 100%; }
+.mac { position: relative; width: 90cqw; margin-right: auto; animation: rise 1.6s cubic-bezier(.2,.7,.2,1) .55s both; transform-origin: 50% 100%; }
+/* the window's own green light: the project color at the top of the page spills past its frame */
+.mac::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 8%;
+  right: 4%;
+  top: -11%;
+  height: 48%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(88,204,2,.6), rgba(88,204,2,.2) 55%, transparent);
+  filter: blur(42px);
+  opacity: 0;
+  animation: glow 2s ease 1.3s forwards;
+}
 .mac img { width: 100%; filter: drop-shadow(0 0 1px rgba(255,255,255,.28)) drop-shadow(0 50px 90px rgba(0,0,0,.6)); }
 @keyframes rise { from { opacity: 0; transform: translateY(90px) rotateX(16deg) scale(.96); } to { opacity: 1; transform: none; } }
 .hero-phone {
@@ -617,7 +632,7 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   .hero-phone { width: 32cqw; bottom: 0; right: 4cqw; padding: 1cqw; border-radius: 6.2cqw; }
   .hero-phone img { border-radius: 5.2cqw; }
   .hero-phone::after { top: 2.9cqw; width: 8.6cqw; height: 2.5cqw; }
-  .glow.blue { top: 58%; width: 120vw; height: 70vw; }
+  .glow.wide { top: 58%; width: 120vw; height: 70vw; }
   .glow.green { top: 70%; width: 70vw; height: 70vw; translate: 10% 0; }
 
   /* how it works: a light timeline */
@@ -649,6 +664,6 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   html { scroll-behavior: auto; }
   [data-reveal] { opacity: 1; translate: none; filter: none; transition: none; }
   .up, .mac, .hero-phone { animation: none; opacity: 1; translate: none; filter: none; transform: none; }
-  .glow { animation: none; opacity: 1; }
+  .glow, .mac::before { animation: none; opacity: 1; }
   .week i, .ticks li, .ticks li::after, .ticks i, .choices .keep { animation: none; }
 }

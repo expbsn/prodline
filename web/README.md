@@ -5,8 +5,8 @@ subset to Latin and pinned upright (slant axis removed) as `fonts/Afacad-upright
 
 Dark and greyscale; the color comes from the real app screens in `shots/` (simulator, `-PRODLINE_DEMO YES`,
 status bar set to 9:41 with `xcrun simctl status_bar`). The header shows the Mac app and the iPhone app side by side
-(`shots/mac-project-*.webp`, `shots/ios-dash-*.webp`), both dark mode with `-PRODLINE_STORE YES`: the Mac window is
-ProdlineMac's Debug build opened on "Tiny Invoice" and captured with `screencapture -o -l <window id>` (alpha corners
+(`shots/mac-habit-hero-*.webp`, `shots/ios-dash-*.webp`), both dark mode with `-PRODLINE_STORE YES`: the Mac window is
+ProdlineMac's Debug build opened on "Habit Hero" and captured with `screencapture -o -l <window id>` (alpha corners
 kept in WebP), the iPhone is the Dash from the iPhone 17 Pro simulator. Behind them: a dot grid and the two apps'
 colors as glows (`.header-sky`). Sections
 blur in on scroll and the hand-drawn lines draw themselves (`[data-reveal]`, `.draw`). Bump the `?v=` on the
