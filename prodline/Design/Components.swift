@@ -25,16 +25,28 @@ private struct ChunkyButtonBody: View {
 
     private let depth: CGFloat = 5
 
+    private func title(_ tracking: CGFloat) -> some View {
+        configuration.label
+            .display(height < 48 ? 15 : 19, 700)
+            .tracking(tracking)
+            .textCase(.uppercase)
+            .lineLimit(1)
+    }
+
     var body: some View {
         let pressed = configuration.isPressed
         let (fill, edge, fg, border) = colors
         let radius = height * 0.34
-        configuration.label
-            .display(height < 48 ? 15 : 19, 700)
-            .tracking(height < 48 ? 1.2 : 2.4)
-            .textCase(.uppercase)
-            .lineLimit(1)
+        let tracking: CGFloat = height < 48 ? 1.2 : 2.4
+        // Long titles ("Finish Season, start Observe and decide") close up the letter spacing before
+        // they'd be cut off, and only shrink as a last resort.
+        ViewThatFits(in: .horizontal) {
+            title(tracking)
+            title(tracking * 0.4)
+            title(0).minimumScaleFactor(0.7)
+        }
             .foregroundStyle(fg)
+            .padding(.horizontal, fullWidth ? 16 : 0)
             .frame(maxWidth: fullWidth ? .infinity : nil)
             .frame(height: height)
             .padding(.horizontal, fullWidth ? 0 : 18)
