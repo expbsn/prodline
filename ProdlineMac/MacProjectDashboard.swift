@@ -51,11 +51,6 @@ struct MacProjectDashboard: View {
                     .allowsHitTesting(false)
             }
         }
-        // Moving on stays at hand at the bottom of the window.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            StageBar(project: project, onFinish: { confirmFinish = true }, onDecide: { showVerdict = true })
-                .environment(\.wideLayout, true)
-        }
         .confirmationDialog("Finish \(project.currentStage?.name ?? "this stage")?", isPresented: $confirmFinish,
                             titleVisibility: .visible) {
             Button("Finish \(project.currentStage?.name ?? "stage")") {
@@ -103,28 +98,40 @@ struct MacProjectDashboard: View {
     // MARK: Header
 
     /// No name here: the card and the sidebar already show it. Just the phase and the actions.
+    /// The stage on the left with what's left of it; on the right, moving on (the main action) and the rest.
     private var header: some View {
-        HStack(spacing: 16) {
-            HStack(spacing: 7) {
-                Image(systemName: project.phase().symbol)
-                Text(phaseLine).lineLimit(1)
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 7) {
+                    Image(systemName: project.phase().symbol)
+                    Text(phaseLine).lineLimit(1)
+                }
+                .font(.ui(13, .semibold))
+                .foregroundStyle(accent.on)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Capsule().fill(accent.mark))
+                if let span = project.currentSpan(), project.verdict != .kill, project.verdict != .pivot {
+                    Text(StageBar.note(project, span))
+                        .font(.ui(13)).foregroundStyle(span.daysOver() > 0 ? Theme.danger : Theme.secondary)
+                        .lineLimit(2)
+                        .padding(.leading, 4)
+                }
             }
-            .font(.ui(13, .semibold))
-            .foregroundStyle(accent.on)
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Capsule().fill(accent.base))
             .layoutPriority(1)
             Spacer(minLength: 12)
-            // Labels while they fit, icons when the window gets narrow.
+            // Labels while they fit, then a shorter stage button, then icons when the window gets narrow.
             ViewThatFits(in: .horizontal) {
-                actions(labels: true)
-                actions(labels: false)
+                actions(labels: true, shortStage: false)
+                actions(labels: true, shortStage: true)
+                actions(labels: false, shortStage: true)
             }
         }
     }
 
-    private func actions(labels: Bool) -> some View {
+    private func actions(labels: Bool, shortStage: Bool) -> some View {
         HStack(spacing: 10) {
+            StageBar(project: project, onFinish: { confirmFinish = true }, onDecide: { showVerdict = true },
+                     inHeader: true, short: shortStage)
             if labels {
                 Button { showShare = true } label: { Label("Share", systemImage: "square.and.arrow.up") }
                     .buttonStyle(.chunky(.neutral, height: 40, fullWidth: false))
@@ -302,12 +309,12 @@ struct MacProjectDashboard: View {
                     Chart(Array(series.enumerated()), id: \.offset) { _, s in
                         AreaMark(x: .value("Time", s.date), y: .value(Stat.title(current), s.value))
                             .interpolationMethod(.linear)
-                            .foregroundStyle(LinearGradient(colors: [accent.base.opacity(0.32), accent.base.opacity(0)],
+                            .foregroundStyle(LinearGradient(colors: [accent.mark.opacity(0.32), accent.mark.opacity(0)],
                                                             startPoint: .top, endPoint: .bottom))
                         LineMark(x: .value("Time", s.date), y: .value(Stat.title(current), s.value))
                             .interpolationMethod(.linear)
                             .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                            .foregroundStyle(accent.base)
+                            .foregroundStyle(accent.mark)
                     }
                     .chartYAxis {
                         AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in
@@ -360,7 +367,7 @@ struct MacProjectDashboard: View {
             .foregroundStyle(selected ? accent.on : Theme.ink)
             .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? accent.base : Theme.background))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? accent.mark : Theme.inset))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
         .buttonStyle(PressableStyle(scale: 0.96))

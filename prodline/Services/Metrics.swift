@@ -47,7 +47,9 @@ nonisolated enum MetricKey: String, CaseIterable, Sendable, Identifiable {
     static func money(_ v: Double) -> String {
         let style = FloatingPointFormatStyle<Double>.Currency(code: "USD", locale: Locale(identifier: "en_US"))
         if v >= 10_000 { return "$" + v.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).locale(Locale(identifier: "en_US"))) }
-        return v.formatted(style.precision(.fractionLength(v >= 1000 ? 0 : 2)))
+        // Cents only when there are some: $38, $56.70, $1,240.
+        let cents = v < 1000 && (v * 100).rounded() != v.rounded() * 100
+        return v.formatted(style.precision(.fractionLength(cents ? 2 : 0)))
     }
 
     static func count(_ v: Double) -> String {

@@ -30,8 +30,9 @@ struct SuccessCard: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Success looks like").cardTitle(20, 750).foregroundStyle(Theme.ink)
                     Spacer()
-                    if project.verdict != .pivot && project.verdict != .kill {
-                        Button(project.criteria.isEmpty ? "Set" : "Edit", action: onSetTargets)
+                    // Without targets the card's own button sets them; the link only edits.
+                    if project.verdict != .pivot && project.verdict != .kill && !project.criteria.isEmpty {
+                        Button("Edit", action: onSetTargets)
                             .font(.ui(14, .semibold)).foregroundStyle(accent.text)
                     }
                 }

@@ -23,6 +23,6 @@ struct TrackedMetricsTests {
         #expect(IntegrationKind.vercel.keys == ["deploys"])
         #expect(Set(IntegrationKind.appStore.keys).isSuperset(of: ["downloads", "revenue"]))
         #expect(Stat.title("deploys") == "Deploys")
-        #expect(Stat.format("revenue", 12) == "$12.00")
+        #expect(Stat.format("revenue", 12) == "$12")
     }
 }

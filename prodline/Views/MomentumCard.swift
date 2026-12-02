@@ -60,7 +60,7 @@ struct MomentumCard: View {
             .foregroundStyle(selected ? accent.on : Theme.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? accent.mark : Theme.background))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? accent.mark : Theme.inset))
         }
         .buttonStyle(PressableStyle(scale: 0.95))
     }

@@ -398,7 +398,7 @@ struct ProjectDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(selected ? accent.mark : Theme.background))
+                .fill(selected ? accent.mark : Theme.inset))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             #if os(iOS)
             .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 18, style: .continuous))

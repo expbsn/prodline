@@ -231,47 +231,51 @@ struct StageBar: View {
     let project: Project
     var onFinish: () -> Void
     var onDecide: () -> Void
+    /// The Mac puts just the button in the project's header, next to Share and Edit (`short` drops the
+    /// next stage's name when the window gets narrow); the note goes under the stage badge (`StageBar.note`).
+    var inHeader = false
+    var short = false
     @Environment(\.accent) private var accent
-    @Environment(\.wideLayout) private var wide
 
     var body: some View {
         if let span = project.currentSpan(), project.verdict != .kill, project.verdict != .pivot {
-            let content = VStack(alignment: wide ? .trailing : .leading, spacing: 8) {
-                if span.stage.decides {
-                    Button("Make the call", action: onDecide)
-                        .buttonStyle(.chunky(.accent, height: wide ? 44 : 54))
-                } else {
-                    Button(action: onFinish) {
-                        Label(title(span), systemImage: StageEngine.canFinishStage(project) ? "checkmark" : "lock.fill")
-                    }
-                    .buttonStyle(.chunky(.accent, height: wide ? 44 : 54))
-                    .disabled(!StageEngine.canFinishStage(project))
-                }
-                Text(note(span))
-                    .font(.ui(13)).foregroundStyle(span.daysOver() > 0 ? Theme.danger : Theme.secondary)
-                    .frame(maxWidth: .infinity, alignment: wide ? .trailing : .leading)
-                    .padding(.horizontal, 4)
-            }
-            if wide {
-                VStack(spacing: 0) {
-                    Divider()
-                    HStack { Spacer(minLength: 0); content.frame(width: 300) }
-                        .padding(.horizontal, 24).padding(.vertical, 14)
-                }
-                .background(Theme.background)
+            if inHeader {
+                button(span, height: 40, fullWidth: false)
             } else {
-                content
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 6)
-                    .background {
-                        LinearGradient(stops: [.init(color: Theme.background.opacity(0), location: 0),
-                                               .init(color: Theme.background, location: 0.3)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .padding(.top, -24)
-                            .ignoresSafeArea(edges: .bottom)
-                    }
+                VStack(alignment: .leading, spacing: 8) {
+                    button(span, height: 54, fullWidth: true)
+                    Text(Self.note(project, span))
+                        .font(.ui(13)).foregroundStyle(span.daysOver() > 0 ? Theme.danger : Theme.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 6)
+                .background {
+                    LinearGradient(stops: [.init(color: Theme.background.opacity(0), location: 0),
+                                           .init(color: Theme.background, location: 0.3)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .padding(.top, -24)
+                        .ignoresSafeArea(edges: .bottom)
+                }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func button(_ span: StageSpan, height: CGFloat, fullWidth: Bool) -> some View {
+        if span.stage.decides {
+            Button("Make the call", action: onDecide)
+                .buttonStyle(.chunky(.accent, height: height, fullWidth: fullWidth))
+        } else {
+            Button(action: onFinish) {
+                Label(short ? "Finish \(span.stage.name)" : title(span),
+                      systemImage: StageEngine.canFinishStage(project) ? "checkmark" : "lock.fill")
+            }
+            .buttonStyle(.chunky(.accent, height: height, fullWidth: fullWidth))
+            .disabled(!StageEngine.canFinishStage(project))
+            .help(Self.note(project, span))
         }
     }
 
@@ -281,7 +285,8 @@ struct StageBar: View {
         return "Finish \(name), start \(next.name)"
     }
 
-    private func note(_ span: StageSpan) -> String {
+    /// What's left before moving on (or how late the decision is), under the button.
+    static func note(_ project: Project, _ span: StageSpan) -> String {
         let over = span.daysOver()
         if span.stage.decides {
             if over > 0 { return "\(span.stage.name) is \(over) day\(over == 1 ? "" : "s") over: keep, pivot or kill" }

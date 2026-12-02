@@ -125,6 +125,8 @@
     {"id": "drop-sample-history", "title": "Clear sample numbers from a chart once real ones arrive", "stage": "launch", "day": 34, "done": true},
     {"id": "near-white-accents", "title": "Keep a near-white card's hue on the project page", "stage": "launch", "day": 34, "done": true},
     {"id": "live-points-today", "title": "Store live numbers when the API dates today's point at midnight", "stage": "launch", "day": 34, "done": true},
-    {"id": "site-seo-geo", "title": "Make the site's pages and llms.txt answer what Prodline is", "stage": "launch", "day": 34, "done": true}
+    {"id": "site-seo-geo", "title": "Make the site's pages and llms.txt answer what Prodline is", "stage": "launch", "day": 34, "done": true},
+    {"id": "mac-stage-header", "title": "Move the Mac project's stage button into its header", "stage": "launch", "day": 35, "done": true},
+    {"id": "site-device-header", "title": "Show the Mac and iPhone apps in the site header", "stage": "launch", "day": 35, "done": true}
   ]
 }

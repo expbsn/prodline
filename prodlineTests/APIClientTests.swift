@@ -42,6 +42,8 @@ struct PayloadTests {
 
     @Test func formatting() {
         #expect(MetricKey.money(56.7) == "$56.70")
+        #expect(MetricKey.money(38) == "$38")
+        #expect(MetricKey.money(0) == "$0")
         #expect(MetricKey.money(1234) == "$1,234")
         #expect(MetricKey.money(25_300).hasPrefix("$25"))
         #expect(MetricKey.count(999) == "999")

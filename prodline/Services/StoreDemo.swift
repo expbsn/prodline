@@ -54,7 +54,7 @@ enum StoreDemo {
         Spec(slug: "habit-hero", name: "Habit Hero", details: "A habit tracker where streaks grow a plant.", accent: 0x46B500,
              startedDaysAgo: 8, observeDays: 28, services: [.appStore, .revenueCat], repo: "habithero/ios",
              picked: ["downloads", "active_trials", "revenue"], totals: ["downloads": 86, "active_trials": 14, "revenue": 38],
-             commitsPerDay: 6,
+             criteria: [("downloads", 500), ("revenue", 100)], commitsPerDay: 6,
              checkpoints: [
                 (2, "Core loop", [("Habit list", .github, 150), ("Check in with one tap", .github, 146)]),
                 (4, "Plant growth", [("Grow a leaf per streak day", .github, 100), ("Wilting after a miss", .manual, 98)]),
