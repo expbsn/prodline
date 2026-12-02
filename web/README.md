@@ -3,8 +3,12 @@
 Static page (no build step, no dependencies): `index.html`, `style.css`, `main.js`, the Afacad Flux font
 subset to Latin and pinned upright (slant axis removed) as `fonts/Afacad-upright.woff2` (SIL Open Font License), and `mark.svg` / `mark-light.svg`.
 
-Dark and greyscale; the color comes from the header photo and the real app screens in `shots/` (simulator, `-PRODLINE_DEMO YES`,
-status bar set to 9:41 with `xcrun simctl status_bar`). Sections
+Dark and greyscale; the color comes from the real app screens in `shots/` (simulator, `-PRODLINE_DEMO YES`,
+status bar set to 9:41 with `xcrun simctl status_bar`). The header shows the Mac app and the iPhone app side by side
+(`shots/mac-project-*.webp`, `shots/ios-dash-*.webp`), both dark mode with `-PRODLINE_STORE YES`: the Mac window is
+ProdlineMac's Debug build opened on "Tiny Invoice" and captured with `screencapture -o -l <window id>` (alpha corners
+kept in WebP), the iPhone is the Dash from the iPhone 17 Pro simulator. Behind them: a dot grid and the two apps'
+colors as glows (`.header-sky`). Sections
 blur in on scroll and the hand-drawn lines draw themselves (`[data-reveal]`, `.draw`). Bump the `?v=` on the
 CSS/JS links in `index.html` after changing them. "Join the beta" buttons (`[data-beta]`) go straight to the
 public TestFlight link (https://testflight.apple.com/join/QjY366XF); main.js counts each click with a beacon to

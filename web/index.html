@@ -22,7 +22,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/Afacad-upright.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=49">
+  <link rel="stylesheet" href="style.css?v=51">
   <script type="module" src="main.js?v=50"></script>
 </head>
 <body>
@@ -42,29 +42,26 @@
   </header>
 
   <main>
-    <!-- Header -->
+    <!-- Header: the headline over the two apps, on dark with a dot grid and the apps' own colors glowing behind them -->
     <section class="header" aria-labelledby="h-top">
-      <!-- phones skip the wide photo entirely (a 1px stand-in) and use .m-photo below -->
-      <picture>
-        <source media="(max-width: 700px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
-        <img class="header-bg" src="img/header-2400.jpg" srcset="img/header-1600.jpg 1600w, img/header-2400.jpg 2400w, img/header.jpg 3600w" sizes="100vw" alt="" width="3600" height="2688" fetchpriority="high">
-      </picture>
+      <div class="header-sky" aria-hidden="true"><i class="glow blue"></i><i class="glow green"></i></div>
       <div class="header-in">
-        <!-- phones: the photo full width on top; the headline slides into it and the engine, cut out, sits over the words -->
-        <div class="m-photo" aria-hidden="true">
-          <img class="m-base" src="img/header-window.jpg" alt="" width="720" height="990" loading="lazy">
-          <img class="m-engine" src="img/engine.png" alt="" width="404" height="365" loading="lazy">
-          <span class="m-vignette"></span>
-        </div>
-        <p class="eyebrow up" style="--d:.15s">Prodline for iPhone · Beta</p>
-        <h1 id="h-top" class="up" style="--d:.25s">Watch your side projects<br>take off.</h1>
-        <p class="lede up" style="--d:.38s">Prodline is a side project tracker for iPhone: short plans, one tick a day, and the numbers that prove it worked. It gets your side projects out of the drawer and into the air.</p>
-        <div class="cta-row up" style="--d:.5s">
+        <p class="eyebrow up" style="--d:.1s"><span class="dot-live"></span>Prodline for iPhone and Mac · Beta</p>
+        <h1 id="h-top" class="up" style="--d:.2s">Watch your side projects<br>take off.</h1>
+        <p class="lede up" style="--d:.32s">Prodline is a side project tracker for iPhone and Mac: short plans, one tick a day, and the numbers that prove it worked. It gets your side projects out of the drawer and out the door.</p>
+        <div class="cta-row up" style="--d:.44s">
           <a class="btn light" href="https://testflight.apple.com/join/QjY366XF" data-beta>Join the beta</a>
           <a class="btn store" href="#join" aria-disabled="true" title="Prodline is in beta on TestFlight. The App Store version is coming."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg><span><small>Coming soon</small>on the App Store</span></a>
         </div>
+        <div class="stage">
+          <figure class="mac">
+            <img src="shots/mac-project-1400.webp" srcset="shots/mac-project-1400.webp 1400w, shots/mac-project-2400.webp 2400w" sizes="(max-width: 700px) 92vw, min(1080px, 86vw)" width="2400" height="1421" alt="Prodline on the Mac: Tiny Invoice's revenue climbing to $1,240, its success targets and stages" fetchpriority="high">
+          </figure>
+          <figure class="phone hero-phone">
+            <img src="shots/ios-dash-600.webp" srcset="shots/ios-dash-600.webp 600w, shots/ios-dash-900.webp 900w" sizes="(max-width: 700px) 34vw, min(270px, 22vw)" width="900" height="1956" alt="Prodline on iPhone: the Dash with Habit Hero on day 9 of its build">
+          </figure>
+        </div>
       </div>
-      <a class="scroll-cue up" href="#how" style="--d:.8s"><span class="cue-dots" aria-hidden="true"><i></i><i></i><i></i></span>How it works</a>
     </section>
 
     <!-- How it works: three steps on a dotted trail -->

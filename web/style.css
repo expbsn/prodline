@@ -121,66 +121,93 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
 .links a { padding: 10px 16px; border-radius: 999px; text-decoration: none; font: 600 14px/1 var(--ui); color: rgba(255,255,255,.72); transition: background .15s, color .15s; }
 .links a:hover { background: rgba(255,255,255,.12); color: var(--white); }
 
-/* Header: full-height photo anchored right, headline bottom left */
+/* Header: the headline centered over the two apps. The backdrop is dark with a faint dot grid (the
+   logo's rhythm) and the apps' own colors glowing behind them: blue behind the Mac, green behind the iPhone. */
 .header {
   position: relative;
-  height: min(100svh, 960px);
-  min-height: 620px;
   margin-top: calc(-1 * var(--nav-h));
+  padding-top: calc(var(--nav-h) + clamp(36px, 6vh, 84px));
+  padding-bottom: clamp(56px, 7vw, 110px);
   overflow: hidden;
+  isolation: isolate;
   background: var(--bg);
   color: var(--white);
+  text-align: center;
 }
-.header-bg {
-  /* Full height, anchored right: the whole frame from wingtip to engine stays in view. On wide
-     screens the left edge fades into the background; on narrow ones the left part just runs off. */
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: auto;
-  max-width: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%);
-  mask-image: linear-gradient(90deg, transparent, #000 24%);
-  animation: settle 2.4s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes settle { from { transform: scale(1.08); filter: blur(18px) brightness(.6); } to { transform: none; filter: none; } }
-.header::after {
+.header-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* soft light from above, then the dots, fading out toward the edges and the bottom */
+.header-sky::before {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(90deg, rgba(7,8,11,.72) 0%, rgba(7,8,11,.35) 38%, rgba(7,8,11,0) 62%),
-    linear-gradient(0deg, var(--bg) 0%, rgba(7,8,11,.6) 16%, rgba(7,8,11,0) 38%);
-  pointer-events: none;
+  background: radial-gradient(60% 44% at 50% 0%, rgba(255,255,255,.075), transparent 70%);
 }
+.header-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255,255,255,.11) 1.1px, transparent 1.6px) 50% 0 / 22px 22px;
+  -webkit-mask-image: radial-gradient(70% 62% at 50% 34%, #000 0%, rgba(0,0,0,.5) 55%, transparent 100%);
+  mask-image: radial-gradient(70% 62% at 50% 34%, #000 0%, rgba(0,0,0,.5) 55%, transparent 100%);
+}
+.glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0; animation: glow 2.4s ease .5s forwards; }
+.glow.blue { left: 50%; top: 52%; width: min(980px, 82vw); height: min(520px, 46vw); translate: -56% 0; background: radial-gradient(closest-side, rgba(58,107,240,.42), rgba(58,107,240,.12) 60%, transparent); }
+.glow.green { left: 50%; top: 64%; width: min(520px, 46vw); height: min(520px, 46vw); translate: 34% 0; background: radial-gradient(closest-side, rgba(88,204,2,.34), rgba(88,204,2,.08) 60%, transparent); }
+@keyframes glow { to { opacity: 1; } }
 .header-in {
-  position: relative;
-  z-index: 1;
   width: var(--page);
-  height: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding-bottom: clamp(56px, 11vh, 120px);
+  align-items: center;
 }
-.header .eyebrow { margin-bottom: 22px; color: rgba(255,255,255,.6); }
-.header h1 { font-size: clamp(48px, 6.2vw, 100px); font-weight: 560; line-height: .94; letter-spacing: -.025em; color: var(--white); }
-.header .lede { max-width: 38ch; margin-top: 26px; color: rgba(255,255,255,.72); }
-.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 38px; }
-/* scroll cue at the bottom middle of the header: three dots flowing down, in the logo's rhythm */
-.scroll-cue { position: absolute; z-index: 2; left: 50%; bottom: clamp(20px, 4vh, 40px); transform: translateX(-50%); display: flex; align-items: center; gap: 12px;
-  font: 600 14px/1 var(--ui); color: rgba(255,255,255,.7); text-decoration: none; transition: color .2s; }
-.scroll-cue:hover { color: var(--white); }
-.cue-dots { display: flex; flex-direction: column; gap: 5px; }
-.cue-dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.cue-dots i:nth-child(1) { opacity: .35; } .cue-dots i:nth-child(2) { opacity: .6; }
+.header .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 26px; padding: 8px 14px 8px 12px; border-radius: 999px;
+  background: rgba(255,255,255,.05); border: 1px solid var(--border); color: rgba(255,255,255,.7); font-size: 14px; }
+.dot-live { width: 7px; height: 7px; border-radius: 50%; background: #58CC02; box-shadow: 0 0 0 4px rgba(88,204,2,.18); }
+.header h1 { font-size: clamp(48px, 6.4vw, 96px); font-weight: 560; line-height: .94; letter-spacing: -.025em; color: var(--white); }
+.header .lede { max-width: 46ch; margin-top: 24px; color: rgba(255,255,255,.7); }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 18px; margin-top: 36px; }
 .up { opacity: 0; translate: 0 22px; filter: blur(10px); animation: up 1.1s cubic-bezier(.2,.7,.2,1) var(--d, 0s) forwards; }
 @keyframes up { to { opacity: 1; translate: 0 0; filter: blur(0); } }
 
-/* Phones only: the photo on top, the headline tucked behind the cut-out engine */
-.m-photo { display: none; }
+/* The apps: the Mac window, and the iPhone standing in front of its right edge. Sized in the stage's
+   own width (cqw), so the pair keeps its proportions at every size. They rise in tilted back, then settle. */
+.stage {
+  position: relative;
+  container-type: inline-size;
+  width: min(1180px, 100%);
+  margin: clamp(48px, 5vw, 72px) auto 0;
+  perspective: 2400px;
+}
+.mac { width: 90cqw; margin-right: auto; animation: rise 1.6s cubic-bezier(.2,.7,.2,1) .55s both; transform-origin: 50% 100%; }
+.mac img { width: 100%; filter: drop-shadow(0 0 1px rgba(255,255,255,.28)) drop-shadow(0 50px 90px rgba(0,0,0,.6)); }
+@keyframes rise { from { opacity: 0; transform: translateY(90px) rotateX(16deg) scale(.96); } to { opacity: 1; transform: none; } }
+.hero-phone {
+  position: absolute;
+  right: 0;
+  bottom: -5cqw;
+  width: 23cqw;
+  padding: .7cqw;
+  border-radius: 4.4cqw;
+  background: #050506;
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 40px 80px rgba(0,0,0,.7), -20px 30px 60px rgba(0,0,0,.45);
+  animation: rise-phone 1.6s cubic-bezier(.2,.7,.2,1) .8s both;
+}
+.hero-phone img { border-radius: 3.7cqw; }
+/* the Dynamic Island */
+.hero-phone::after { content: ""; position: absolute; top: 2.05cqw; left: 50%; width: 6.1cqw; height: 1.8cqw; translate: -50% 0; border-radius: 99px; background: #000; }
+@keyframes rise-phone { from { opacity: 0; transform: translateY(140px); } to { opacity: 1; transform: none; } }
+/* the bottom of the pair melts into the page */
+.header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(80px, 9vw, 150px);
+  background: linear-gradient(180deg, rgba(7,8,11,0), var(--bg) 90%);
+  pointer-events: none;
+}
+
 /* How it works on phones: a plain dotted line through the step numbers instead of the SVG trail */
 .flow-line { display: none; }
 
@@ -578,36 +605,20 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
 }
 /* Phone */
 @media (max-width: 700px) {
-  /* header: the photo on top, the headline below it on plain dark */
-  .header { height: auto; min-height: 0; overflow: visible; }
-  .header-bg, .header::after { display: none; }
-  .header-in { height: auto; justify-content: flex-start; padding-bottom: 24px; }
-  .header h1 { font-size: clamp(44px, 15.4vw, 70px); }
-  /* just below the engine's lowest point (about 95% down the photo) */
-  .header .lede { position: relative; z-index: 5; margin-top: -3vw; }
-  .cta-row { gap: 10px; margin-top: 28px; flex-wrap: nowrap; }
+  /* header: a bit tighter; the pair runs to the edge, the iPhone larger in front */
+  .header { padding-top: calc(var(--nav-h) + 28px); }
+  .header .eyebrow { font-size: 13px; margin-bottom: 20px; }
+  .header h1 { font-size: clamp(42px, 13vw, 64px); }
+  .header .lede { margin-top: 18px; }
+  .cta-row { gap: 10px; margin-top: 28px; flex-wrap: nowrap; width: 100%; }
   .cta-row .btn { flex: 1; padding: 0 14px; }
-  .scroll-cue { display: none; }
-  .header-in { padding-top: 0; }
-  .header .eyebrow { display: none; }
-  /* the photo and the headline share the first cell; the rest follows below the photo */
-  .header-in { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .m-photo, .header h1 { grid-area: 1 / 1; }
-  .m-photo { display: block; position: relative; width: 100vw; margin: 0 calc(50% - 50vw); aspect-ratio: 720 / 990; }
-  .m-base { display: block; width: 100%; height: 100%; }
-  /* fade into the page at the bottom (where the headline sits) and a little at the top for the nav */
-  .m-photo::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(180deg, rgba(7,8,11,.55) 0%, rgba(7,8,11,0) 16%, rgba(7,8,11,0) 62%, rgba(7,8,11,.7) 84%, var(--bg) 100%); }
-  /* the engine, cut out, over the headline: same box as in the photo (316,573 → 720,938 of 720×990) */
-  .m-engine { position: absolute; z-index: 3; left: 43.889%; top: 57.879%; width: 56.111%; height: auto; }
-  /* darkens the engine's lower right, over the cut-out too */
-  .m-vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none;
-    background: radial-gradient(46% 30% at 100% 97%, rgba(7,8,11,1), rgba(7,8,11,.85) 45%, transparent 100%); }
-  /* the headline in the middle of the photo; "off" slips under the top left of the engine */
-  .header h1 { position: relative; z-index: 2; align-self: end; margin-bottom: var(--h1-lift, 41.5vw); }
-  /* a soft dark backdrop behind the words, under the engine */
-  .header h1::before { content: ""; position: absolute; z-index: -1; inset: -34% -12% -30% -10%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(0,0,0,.62), rgba(0,0,0,.35) 55%, transparent); }
+  .stage { width: calc(100% + 16px); margin: 48px -16px 0 0; padding-bottom: 10cqw; }
+  .mac { width: 84cqw; }
+  .hero-phone { width: 32cqw; bottom: 0; right: 4cqw; padding: 1cqw; border-radius: 6.2cqw; }
+  .hero-phone img { border-radius: 5.2cqw; }
+  .hero-phone::after { top: 2.9cqw; width: 8.6cqw; height: 2.5cqw; }
+  .glow.blue { top: 58%; width: 120vw; height: 70vw; }
+  .glow.green { top: 70%; width: 70vw; height: 70vw; translate: 10% 0; }
 
   /* how it works: a light timeline */
   .trail { display: none; }
@@ -628,7 +639,6 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   .stk.sprout b { font-size: 20px; }
   .stk[style*="left:-1"] { left: -4% !important; }
   .stk[style*="right:-1"] { right: -4% !important; }
-  .header::after { background: linear-gradient(0deg, var(--bg) 0%, rgba(7,8,11,.75) 30%, rgba(7,8,11,.35) 60%, rgba(7,8,11,0) 80%); }
   .cta-row { gap: 14px 20px; flex-wrap: wrap; }
   .waitlist { flex-direction: column; }
   .waitlist input[type=email] { flex: none; width: 100%; }
@@ -638,6 +648,7 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   [data-reveal] { opacity: 1; translate: none; filter: none; transition: none; }
-  .header-bg, .up { animation: none; opacity: 1; translate: none; filter: none; }
+  .up, .mac, .hero-phone { animation: none; opacity: 1; translate: none; filter: none; transform: none; }
+  .glow { animation: none; opacity: 1; }
   .week i, .ticks li, .ticks li::after, .ticks i, .choices .keep { animation: none; }
 }
