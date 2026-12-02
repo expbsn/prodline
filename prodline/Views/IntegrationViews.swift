@@ -102,7 +102,7 @@ struct IntegrationIcon: View {
                 .clipShape(RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))
         } else {
             RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
-                .fill(kind.logo == nil ? accent.base : Color(hex: kind.logoBackgroundHex))
+                .fill(kind.logo == nil ? accent.mark : Color(hex: kind.logoBackgroundHex))
                 .overlay {
                     if kind.logoBackgroundHex == 0xFFFFFF {
                         RoundedRectangle(cornerRadius: size * 0.3, style: .continuous).strokeBorder(Theme.line, lineWidth: 1)

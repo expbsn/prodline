@@ -205,7 +205,7 @@ struct ProjectDetailView: View {
             .font(.ui(14, .semibold))
             .foregroundStyle(accent.on)
             .padding(.horizontal, 14).padding(.vertical, 7)
-            .background(Capsule().fill(accent.base))
+            .background(Capsule().fill(accent.mark))
             if !project.details.isEmpty {
                 Text(project.details)
                     .font(.ui(16))
@@ -670,7 +670,7 @@ struct ProjectDetailView: View {
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(accent.on)
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.base))
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.mark))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Data connection").font(.ui(17, .semibold)).foregroundStyle(Theme.ink)
                     Text(connectionSubtitle).font(.ui(14)).foregroundStyle(Theme.secondary).lineLimit(2)

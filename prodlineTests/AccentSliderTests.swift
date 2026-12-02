@@ -28,4 +28,26 @@ struct AccentSliderTests {
         #expect(Accent(hex: 0xFFFFFF).isNearWhite)
         #expect(!Accent(hex: 0x58CC02).isNearWhite)
     }
+
+    /// A cream card (NK-Ampel's FDF8EE) keeps its warmth on the page instead of going grey.
+    @Test func nearWhiteKeepsItsHueOnThePage() {
+        let cream = Accent.pageHex(0xFDF8EE)!
+        #expect(cream != 0xAEAEB2)
+        let (h, s, b) = Accent.hsb(cream)
+        #expect(abs(h - Accent.hsb(0xFDF8EE).h) < 0.02)
+        #expect(s >= 0.3 && b < 0.85)
+        #expect(Accent(hex: cream).luminance > 0.3 && Accent(hex: cream).luminance < 0.6)
+        #expect(Accent.pageHex(0xFFFFFF) == 0xAEAEB2) // no hue to keep
+        #expect(Accent.pageHex(0x58CC02) == nil)       // ordinary colors are left alone
+    }
+
+    @Test func hsbRoundTrips() {
+        for hex in [0xFDF8EE, 0x58CC02, 0xA35CFF, 0xFFC800, 0x1C1C1E, 0xD9902F] {
+            let (h, s, b) = Accent.hsb(hex)
+            let back = Accent.hex(h: h, s: s, b: b)
+            for shift in [16, 8, 0] {
+                #expect(abs((back >> shift & 0xFF) - (hex >> shift & 0xFF)) <= 1)
+            }
+        }
+    }
 }

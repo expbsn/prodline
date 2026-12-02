@@ -970,7 +970,7 @@ private struct StampLetter: View {
                     .brightness(-0.18 * Double(i) / Double(depth))
                     .offset(x: CGFloat(i) * 0.5, y: CGFloat(i) * 1.0)
             }
-            face.foregroundStyle(LinearGradient(colors: [accent.base.mix(with: .white, by: 0.35), accent.base],
+            face.foregroundStyle(LinearGradient(colors: [accent.mark.mix(with: .white, by: 0.35), accent.mark],
                                                 startPoint: .top, endPoint: .bottom))
             // Gloss on the top half of the face.
             face.foregroundStyle(LinearGradient(stops: [.init(color: .white.opacity(0.55), location: 0),

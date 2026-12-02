@@ -38,8 +38,8 @@ struct InsightsView: View {
 
     private var bars: [Bar] {
         projects.flatMap { p in
-            [Bar(project: p.name, isBuild: true, start: p.startDate, end: p.buildEnd, color: p.accent.base),
-             Bar(project: p.name, isBuild: false, start: p.buildEnd, end: p.observeEnd, color: p.accent.base.opacity(0.35))]
+            [Bar(project: p.name, isBuild: true, start: p.startDate, end: p.buildEnd, color: p.accent.mark),
+             Bar(project: p.name, isBuild: false, start: p.buildEnd, end: p.observeEnd, color: p.accent.mark.opacity(0.35))]
         }
     }
 
@@ -277,7 +277,7 @@ struct InsightsView: View {
                             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
                     }
                 }
-                .chartForegroundStyleScale(domain: names, range: projects.map(\.accent.base))
+                .chartForegroundStyleScale(domain: names, range: projects.map(\.accent.mark))
                 .chartLegend(position: .bottom, alignment: .leading, spacing: 12)
                 .chartXSelection(value: $scrub)
                 .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { v in
@@ -335,7 +335,7 @@ struct InsightsView: View {
             SectionTitle("By project", trailing: Stat.title(key))
             Chart(projects) { p in
                 BarMark(x: .value("Project", p.name), y: .value(Stat.title(key), refresher.value(key, for: p) ?? 0))
-                    .foregroundStyle(p.accent.base)
+                    .foregroundStyle(p.accent.mark)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .annotation(position: .top) {
                         Text(Stat.format(key, refresher.value(key, for: p) ?? 0)).font(.ui(11, .semibold)).foregroundStyle(Theme.secondary)

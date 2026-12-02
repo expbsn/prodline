@@ -136,22 +136,34 @@ struct Accent: Equatable, Hashable {
         return isNearBlack ? Color(light: hex, dark: 0xAEAEB2) : Color(hex: hex)
     }
 
-    /// The accent for marks drawn on the page (bars, rings, checks, toggles): a near-white one turns
-    /// grey in light mode, where white on the page would vanish. Text on it stays `on`.
-    var mark: Color { isNearWhite ? Color(light: 0xAEAEB2, dark: hex) : base }
+    /// The accent for anything drawn on the page (bars, rings, tiles, charts, buttons). A near-white one would
+    /// vanish on the light page, so in light mode it becomes its own hue deepened (cream turns sand, pale blue a
+    /// soft blue); a white without a hue turns grey. The card itself keeps `base`. Text on it stays `on`.
+    var mark: Color {
+        guard let light = Self.pageHex(hex) else { return base }
+        return Color(light: light, dark: hex)
+    }
 
-    /// Darker shade for the 3D edge of buttons.
+    /// The light-mode stand-in for a near-white accent: the same hue, saturated and deep enough to show on a
+    /// light page and to carry dark text.
+    static func pageHex(_ hex: Int) -> Int? {
+        guard Accent(hex: hex).isNearWhite else { return nil }
+        let (h, s, _) = hsb(hex)
+        guard s > 0.03 else { return 0xAEAEB2 }
+        return Self.hex(h: h, s: min(max(s * 2.5, 0.35), 0.55), b: 0.8)
+    }
+
+    /// Darker shade for the 3D edge of buttons (of `mark`, which is what buttons are filled with).
     var dark: Color {
         if isNeutral { return Color(light: 0x000000, dark: 0xAEAEB2) }
         if isNearBlack { return Color(light: 0x000000, dark: 0x7C7C80) }
-        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        #if canImport(UIKit)
-        UIColor(hex: hex).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
-        #else
-        (NSColor(hex: hex).usingColorSpace(.sRGB) ?? .black).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
-        #endif
-        if b < 0.25 { return .black }
-        return Color(hue: h, saturation: min(s * 1.05, 1), brightness: b * 0.78)
+        return Color(light: Self.edge(Self.pageHex(hex) ?? hex), dark: Self.edge(hex))
+    }
+
+    private static func edge(_ hex: Int) -> Int {
+        let (h, s, b) = hsb(hex)
+        if b < 0.25 { return 0x000000 }
+        return Self.hex(h: h, s: min(s * 1.05, 1), b: b * 0.78)
     }
 
     /// Washes of the accent; a little stronger in dark mode, where the light-mode amounts all but vanish.
@@ -160,9 +172,38 @@ struct Accent: Equatable, Hashable {
 
     private func wash(light: CGFloat, dark: CGFloat) -> Color {
         let darkHex = isNeutral ? 0xF5F5F7 : isNearBlack ? 0xAEAEB2 : hex
-        let lightHex = isNearWhite ? 0x8E8E93 : hex
+        let lightHex = Self.pageHex(hex) ?? hex
         return Color(PlatformColor.dynamic { $0
             ? PlatformColor(hex: darkHex).withAlphaComponent(dark) : PlatformColor(hex: lightHex).withAlphaComponent(light) })
+    }
+
+    static func hsb(_ hex: Int) -> (h: Double, s: Double, b: Double) {
+        let r = Double((hex >> 16) & 0xFF) / 255, g = Double((hex >> 8) & 0xFF) / 255, bl = Double(hex & 0xFF) / 255
+        let maxC = max(r, g, bl), minC = min(r, g, bl), d = maxC - minC
+        var h = 0.0
+        if d > 0 {
+            if maxC == r { h = ((g - bl) / d).truncatingRemainder(dividingBy: 6) }
+            else if maxC == g { h = (bl - r) / d + 2 }
+            else { h = (r - g) / d + 4 }
+            h /= 6
+            if h < 0 { h += 1 }
+        }
+        return (h, maxC == 0 ? 0 : d / maxC, maxC)
+    }
+
+    static func hex(h: Double, s: Double, b: Double) -> Int {
+        let i = Int(h * 6) % 6, f = h * 6 - floor(h * 6)
+        let p = b * (1 - s), q = b * (1 - f * s), t = b * (1 - (1 - f) * s)
+        let (r, g, bl): (Double, Double, Double) = switch i {
+        case 0: (b, t, p)
+        case 1: (q, b, p)
+        case 2: (p, b, t)
+        case 3: (p, q, b)
+        case 4: (t, p, b)
+        default: (b, p, q)
+        }
+        func c(_ v: Double) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+        return c(r) << 16 | c(g) << 8 | c(bl)
     }
 
     var luminance: Double {
@@ -176,8 +217,15 @@ struct Accent: Equatable, Hashable {
     /// Readable foreground on top of `base`.
     var on: Color { luminance > 0.55 ? Theme.inkFixed : isNearBlack ? Theme.inverse : .white }
 
-    /// Text-safe version of the accent on the page (yellow gets darkened; near-black follows the text color).
-    var text: Color { isNearWhite || isNearBlack ? Theme.ink : luminance > 0.55 ? dark : base }
+    /// Text-safe version of the accent on the page (yellow gets darkened; near-black follows the text color;
+    /// near-white becomes a deep shade of its own hue in light mode, or plain ink when it has none).
+    var text: Color {
+        if isNearWhite {
+            let (h, s, _) = Self.hsb(hex)
+            return s > 0.03 ? Color(light: Self.hex(h: h, s: min(max(s * 3, 0.4), 0.6), b: 0.48), dark: hex) : Theme.ink
+        }
+        return isNearBlack ? Theme.ink : luminance > 0.55 ? dark : base
+    }
 }
 
 // MARK: - Typography

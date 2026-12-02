@@ -239,7 +239,7 @@ struct BuildLimitSheet: View {
                     VStack(spacing: 0) {
                         ForEach(building) { p in
                             HStack(spacing: 12) {
-                                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(p.accent.base)
+                                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(p.accent.mark)
                                     .overlay(Text(p.initial).display(17, 800).foregroundStyle(p.accent.on))
                                     .frame(width: 36, height: 36)
                                 VStack(alignment: .leading, spacing: 1) {

@@ -76,7 +76,7 @@ private struct ChunkyButtonBody: View {
     private var colors: (Color, Color, Color, Color?) {
         guard enabled else { return (Theme.line, Color(light: 0xD1D1D6, dark: 0x3A3A3C), Theme.secondary, nil) }
         switch kind {
-        case .accent: return (accent.base, accent.dark, accent.on, nil)
+        case .accent: return (accent.mark, accent.dark, accent.on, nil)
         case .neutral: return (Theme.card, Theme.line, Theme.ink, Theme.line)
         case .danger: return (Theme.card, Theme.line, Theme.danger, Theme.line)
         }
@@ -360,7 +360,7 @@ struct ExtrudedText: View {
             ForEach((1...depth).reversed(), id: \.self) { i in
                 face.foregroundStyle(accent.dark).offset(x: CGFloat(i) * 0.45, y: CGFloat(i) * 0.9)
             }
-            face.foregroundStyle(accent.base)
+            face.foregroundStyle(accent.mark)
         }
         .padding(.bottom, CGFloat(depth) * 0.9)
         .drawingGroup()
@@ -578,12 +578,12 @@ struct CelebrationOverlay: View {
                 .foregroundStyle(b.accent.on)
                 .padding(.horizontal, 16).padding(.vertical, 14)
                 .frame(width: 340)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(b.accent.base))
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(b.accent.mark))
                 .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(b.accent.dark).offset(y: 5))
                 // A soft halo of the banner's own color, plus a little depth.
                 .background {
                     RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .fill(b.accent.base.opacity(0.45))
+                        .fill(b.accent.mark.opacity(0.45))
                         .padding(-10)
                         .blur(radius: 26)
                 }
@@ -621,7 +621,7 @@ struct CelebrationOverlay: View {
                 }
                 .foregroundStyle(b.accent.on)
                 .padding(.horizontal, 18).padding(.vertical, 14)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(b.accent.base))
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(b.accent.mark))
                 .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(b.accent.dark).offset(y: 5))
                 .padding(.horizontal, 16)
                 .padding(.top, 6)
@@ -666,7 +666,7 @@ struct ConfettiView: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .onAppear {
-            let colors: [Color] = [accent.base, accent.base, accent.dark, accent.tint, Color(hex: 0xFFC800), Theme.ink]
+            let colors: [Color] = [accent.mark, accent.mark, accent.dark, accent.tint, Color(hex: 0xFFC800), Theme.ink]
             particles = (0..<80).map { _ in
                 Particle(x: .random(in: 0...1), delay: .random(in: 0...0.45), speed: .random(in: 240...520),
                          wobble: .random(in: 2...5), phase: .random(in: 0...6), spin: .random(in: -7...7),

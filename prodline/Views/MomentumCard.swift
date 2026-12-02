@@ -60,7 +60,7 @@ struct MomentumCard: View {
             .foregroundStyle(selected ? accent.on : Theme.ink)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? accent.base : Theme.background))
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? accent.mark : Theme.background))
         }
         .buttonStyle(PressableStyle(scale: 0.95))
     }
@@ -71,7 +71,7 @@ struct MomentumCard: View {
         case .commits:
             Chart(m.days) { d in
                 BarMark(x: .value("Day", d.date, unit: .day), y: .value("Commits", d.commits))
-                    .foregroundStyle(Calendar.current.isDateInToday(d.date) ? accent.base : accent.base.opacity(0.45))
+                    .foregroundStyle(Calendar.current.isDateInToday(d.date) ? accent.mark : accent.mark.opacity(0.45))
                     .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
             .chartXScale(domain: project.startDate...project.buildEnd)
@@ -83,10 +83,10 @@ struct MomentumCard: View {
         case .goals:
             Chart(m.days) { d in
                 AreaMark(x: .value("Day", d.date, unit: .day), y: .value("Goals done", d.goalsDone))
-                    .foregroundStyle(LinearGradient(colors: [accent.base.opacity(0.3), accent.base.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    .foregroundStyle(LinearGradient(colors: [accent.mark.opacity(0.3), accent.mark.opacity(0)], startPoint: .top, endPoint: .bottom))
                     .interpolationMethod(.stepEnd)
                 LineMark(x: .value("Day", d.date, unit: .day), y: .value("Goals done", d.goalsDone))
-                    .foregroundStyle(accent.base)
+                    .foregroundStyle(accent.mark)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                     .interpolationMethod(.stepEnd)
             }
@@ -134,7 +134,7 @@ struct MomentumCard: View {
         let isToday = Calendar.current.isDateInToday(date)
         return ZStack {
             if let day {
-                shape.fill(day.isActive ? accent.base : Theme.background)
+                shape.fill(day.isActive ? accent.mark : Theme.background)
             } else {
                 shape.strokeBorder(Theme.line, style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
             }

@@ -202,7 +202,7 @@ struct CreateProjectFlow: View {
                     .display(17, 800)
                     .foregroundStyle(accent.on)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(accent.base)
+                    .background(accent.mark)
             }
         }
         .frame(width: 34, height: 34)

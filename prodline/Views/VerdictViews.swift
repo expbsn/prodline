@@ -18,7 +18,7 @@ struct SuccessCard: View {
                 HStack(spacing: 10) {
                     Image(systemName: "scalemass.fill").font(.system(size: 18, weight: .bold)).foregroundStyle(accent.on)
                         .frame(width: 38, height: 38)
-                        .background(Circle().fill(accent.base))
+                        .background(Circle().fill(accent.mark))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Decision time").display(20, 750).foregroundStyle(Theme.ink)
                         Text("\(project.currentStage?.name ?? "This stage") ends with the call. Keep it, pivot it or kill it?")
@@ -112,7 +112,7 @@ struct CriterionRow: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.inset)
-                    Capsule().fill(result.hit ? Theme.success : accent.base)
+                    Capsule().fill(result.hit ? Theme.success : accent.mark)
                         .frame(width: max(10, geo.size.width * result.progress))
                 }
             }

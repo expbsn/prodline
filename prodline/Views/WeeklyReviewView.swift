@@ -454,7 +454,7 @@ struct WeeklyReviewView: View {
                 Text("Project of the week").eyebrow().focus(1, step, dims: false)
                 Spacer(minLength: 0)
                 Block(width: 200, height: 240, depth: 12, radius: 30,
-                      front: best.project.accent.base, side: best.project.accent.dark) {
+                      front: best.project.accent.mark, side: best.project.accent.dark) {
                     ZStack(alignment: .bottomLeading) {
                         if let cover = best.project.cover {
                             Image(uiImage: cover).resizable().scaledToFill().frame(width: 200, height: 240).clipped()
@@ -495,7 +495,7 @@ struct WeeklyReviewView: View {
                 ForEach(Array(rows.enumerated()), id: \.offset) { i, u in
                     Block(height: 58, depth: 6, radius: 18, front: Theme.card, side: Theme.line) {
                         HStack(spacing: 12) {
-                            Circle().fill(u.accent.base).frame(width: 12, height: 12)
+                            Circle().fill(u.accent.mark).frame(width: 12, height: 12)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(u.title).font(.ui(16, .semibold)).foregroundStyle(Theme.ink).lineLimit(1)
                                 Text(u.project).font(.ui(13)).foregroundStyle(Theme.secondary).lineLimit(1)
@@ -637,7 +637,7 @@ private struct Coin: View {
             ForEach((1...8).reversed(), id: \.self) { i in
                 Circle().fill(accent.dark).offset(x: CGFloat(i) * 1.1)
             }
-            Circle().fill(accent.base)
+            Circle().fill(accent.mark)
             Circle().strokeBorder(.white.opacity(0.35), lineWidth: 5).padding(9)
             Image(systemName: "star.fill").font(.system(size: size * 0.4, weight: .bold)).foregroundStyle(.white)
         }
@@ -656,7 +656,7 @@ private struct IsoBar: View {
         Canvas { ctx, size in
             let base = size.height
             let front = CGRect(x: 0, y: base - height, width: width, height: height)
-            ctx.fill(Path(front), with: .color(accent.base))
+            ctx.fill(Path(front), with: .color(accent.mark))
             var side = Path()
             side.move(to: CGPoint(x: width, y: base - height))
             side.addLine(to: CGPoint(x: width + skew, y: base - height - skew))
@@ -668,7 +668,7 @@ private struct IsoBar: View {
             top.addLine(to: CGPoint(x: skew, y: base - height - skew))
             top.addLine(to: CGPoint(x: width + skew, y: base - height - skew))
             top.addLine(to: CGPoint(x: width, y: base - height))
-            ctx.fill(top, with: .color(accent.base.opacity(0.75)))
+            ctx.fill(top, with: .color(accent.mark.opacity(0.75)))
         }
         .frame(width: width + skew, height: 120 + skew)
     }
@@ -684,7 +684,7 @@ private struct GoalSlab: View {
         Block(height: 58, depth: 6, radius: 18, front: Theme.card, side: Theme.line) {
             HStack(spacing: 10) {
                 Image(systemName: done ? "checkmark.circle.fill" : "circle.dashed")
-                    .font(.system(size: 18)).foregroundStyle(done ? accent.base : Theme.tertiary)
+                    .font(.system(size: 18)).foregroundStyle(done ? accent.mark : Theme.tertiary)
                 Text(title).font(.ui(16, .semibold)).foregroundStyle(done ? Theme.ink : Theme.secondary).lineLimit(1)
                 Spacer(minLength: 0)
             }
