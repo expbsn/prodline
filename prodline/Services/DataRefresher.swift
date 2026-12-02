@@ -48,8 +48,22 @@ final class DataRefresher {
                                        start: project.startDate, endpoint: endpoint), false)
         }
         if let endpoint { return (endpoint, false) }
-        let seed = Int(project.id.uuid.0) * 256 + Int(project.id.uuid.1)
-        return (SampleMetricsClient(seed: seed, start: project.startDate), true)
+        return (SampleMetricsClient(seed: sampleSeed(project), start: project.startDate), true)
+    }
+
+    static func sampleSeed(_ project: Project) -> Int { Int(project.id.uuid.0) * 256 + Int(project.id.uuid.1) }
+
+    /// Sample numbers stored before the project had a real source. Once real numbers come in they'd share a
+    /// chart with them (a made-up climb to thousands, then a drop to the real figure), so they go.
+    func dropSampleSnapshots(of project: Project, context: ModelContext) {
+        let seed = Self.sampleSeed(project)
+        let fake = (project.snapshots ?? []).filter {
+            $0.extras.isEmpty && SampleMetricsClient.produced(seed: seed, visits: $0.visits, social: $0.socialViews, revenue: $0.revenue)
+        }
+        guard !fake.isEmpty else { return }
+        let ids = Set(fake.map(\.persistentModelID))
+        project.snapshots?.removeAll { ids.contains($0.persistentModelID) }
+        for s in fake { context.delete(s) }
     }
 
     private struct Job: Sendable {
@@ -88,6 +102,8 @@ final class DataRefresher {
                 status[p.id] = nil
                 return nil
             }
+            // Real numbers from here on: clear out the sample ones first, so the real history backfills too.
+            if !c.isSample { dropSampleSnapshots(of: p, context: context) }
             return Job(id: p.id, client: c.client, isSample: c.isSample, since: p.latestSnapshot?.date)
         }
 

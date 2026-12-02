@@ -121,6 +121,7 @@
     {"id": "skip-stages", "title": "Let project creation skip stage planning", "stage": "launch", "day": 24, "done": true},
     {"id": "plan-file-errors", "title": "Say why a private repo's prodline.json can't be read", "stage": "launch", "day": 24, "done": true},
     {"id": "card-brightness", "title": "Add a brightness slider for card colors, black to white", "stage": "launch", "day": 24, "done": true},
-    {"id": "stats-switch", "title": "Let the project screen switch between Momentum and Traction", "stage": "launch", "day": 34, "done": true}
+    {"id": "stats-switch", "title": "Let the project screen switch between Momentum and Traction", "stage": "launch", "day": 34, "done": true},
+    {"id": "drop-sample-history", "title": "Clear sample numbers from a chart once real ones arrive", "stage": "launch", "day": 34, "done": true}
   ]
 }

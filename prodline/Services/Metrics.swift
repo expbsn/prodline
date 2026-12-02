@@ -243,6 +243,23 @@ nonisolated struct SampleMetricsClient: MetricsClient {
         return (visits.rounded(), social.rounded(), (revenue * 100).rounded() / 100)
     }
 
+    /// Whether a sample client with this seed made these numbers, whatever the project's start was then (it may
+    /// have moved since): the day is read back from the visits, then social views and revenue have to agree.
+    static func produced(seed: Int, visits: Double, social: Double, revenue: Double) -> Bool {
+        let s = Double(abs(seed) % 53 + 20)
+        func rawVisits(_ d: Double) -> Double { s * 6 * pow(d + 0.5, 1.25) + d * s }
+        guard visits >= rawVisits(0).rounded(), visits <= rawVisits(3650) else { return false }
+        var lo = 0.0, hi = 3650.0
+        for _ in 0..<60 {
+            let mid = (lo + hi) / 2
+            if rawVisits(mid) < visits { lo = mid } else { hi = mid }
+        }
+        let d = (lo + hi) / 2, raw = rawVisits(d)
+        let expectedSocial = (raw * 0.55 + s * 12 * d).rounded()
+        let expectedRevenue = (raw * (0.004 + Double(abs(seed) % 5) * 0.002) * 100).rounded() / 100
+        return abs(expectedSocial - social) <= 3 && abs(expectedRevenue - revenue) <= 0.02
+    }
+
     private func metrics(_ v: (Double, Double, Double)) -> [MetricsPayload.Metric] {
         [.init(key: "visits", value: v.0), .init(key: "social_views", value: v.1), .init(key: "revenue", value: v.2, unit: "USD")]
     }
