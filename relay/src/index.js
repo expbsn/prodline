@@ -68,6 +68,7 @@ async function handle(request, env, apns, http) {
 
   if (method === "GET" && url.pathname === "/health") return json({ ok: true });
 
+  if (parts[0] === "badge" && method === "GET") return badge(parts, http);
   if (parts[0] === "waitlist") return waitlist(request, env, parts, method);
   if (parts[0] === "oauth") return oauth(request, env, parts, method, http);
 
@@ -271,6 +272,72 @@ async function answer(res) {
   try { body = await res.json(); } catch { /* not JSON */ }
   if (!res.ok || body.error) throw new HttpError(res.status === 401 || res.status === 400 ? 401 : 502, "provider refused");
   return body;
+}
+
+// MARK: README badge
+
+/// GET /badge/<owner>/<repo>.svg: a README badge with a public repo's goal progress from its prodline.json,
+/// e.g. "prodline | 18/24 goals". It always answers with an SVG (a grey one when there's nothing to show), so a
+/// README never shows a broken image. Cached for 5 minutes, like shields.io.
+async function badge(parts, http) {
+  const owner = parts[1] ?? "";
+  const repo = (parts[2] ?? "").replace(/\.svg$/, "");
+  const ok = (v) => /^[A-Za-z0-9_.-]{1,100}$/.test(v) && v !== "." && v !== "..";
+  if (parts.length !== 3 || !ok(owner) || !ok(repo)) return svg(badgeSVG("not a repo", GREY), 400);
+  const res = await http(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/prodline.json`, { cf: { cacheTtl: 300 } });
+  if (res.status === 404) return svg(badgeSVG("no prodline.json", GREY));
+  if (!res.ok) return svg(badgeSVG("unavailable", GREY), 502);
+  let plan;
+  try { plan = JSON.parse(await res.text()); } catch { return svg(badgeSVG("invalid prodline.json", GREY)); }
+  return svg(badgeSVG(...badgeValue(plan)));
+}
+
+const GREEN = "#30B03C";
+const GREY = "#8E8E93";
+
+/// What the badge says and its color.
+export function badgeValue(plan) {
+  const goals = Array.isArray(plan?.goals) ? plan.goals : [];
+  if (!goals.length) return ["no goals yet", GREY];
+  const done = goals.filter((g) => g?.done === true).length;
+  return [done === goals.length ? `all ${goals.length} goals done` : `${done}/${goals.length} goals`, GREEN];
+}
+
+/// Verdana 11px advance widths (close enough to lay out a badge like shields.io does).
+const WIDE = { m: 10.7, w: 8.9, M: 9.9, W: 11.4 };
+const NARROW = { i: 3, l: 3, j: 3.8, f: 3.9, t: 4.3, r: 4.7, " ": 3.9, ".": 3.9, ",": 3.6, ":": 4.5, "/": 4.9, "-": 4.9, I: 4.2 };
+export function textWidth(text) {
+  let w = 0;
+  for (const ch of text) w += WIDE[ch] ?? NARROW[ch] ?? (/[0-9]/.test(ch) ? 7 : /[A-Z]/.test(ch) ? 7.6 : /[a-z]/.test(ch) ? 6.6 : 7.5);
+  return Math.round(w);
+}
+
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/// The flat shields.io shape: the Prodline mark and "prodline" on dark, the value on its color.
+export function badgeSVG(value, color) {
+  const label = "prodline";
+  const icon = 14, pad = 6, gap = 4;
+  const lw = pad + icon + gap + textWidth(label) + pad;
+  const vw = pad + textWidth(value) + pad;
+  const w = lw + vw;
+  const lx = (pad + icon + gap + textWidth(label) / 2 + 0) * 10;
+  const vx = (lw + vw / 2) * 10;
+  const text = (x, t) => `<text x="${x}" y="150" fill="#010101" fill-opacity=".3" transform="scale(.1)" textLength="${textWidth(t) * 10}">${esc(t)}</text>` +
+    `<text x="${x}" y="140" transform="scale(.1)" fill="#fff" textLength="${textWidth(t) * 10}">${esc(t)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="20" role="img" aria-label="${esc(label)}: ${esc(value)}">` +
+    `<title>${esc(label)}: ${esc(value)}</title>` +
+    `<linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>` +
+    `<clipPath id="r"><rect width="${w}" height="20" rx="3" fill="#fff"/></clipPath>` +
+    `<g clip-path="url(#r)"><rect width="${lw}" height="20" fill="#1C1C1E"/><rect x="${lw}" width="${vw}" height="20" fill="${color}"/>` +
+    `<rect width="${w}" height="20" fill="url(#s)"/></g>` +
+    `<svg x="${pad}" y="3" width="${icon}" height="${icon}" viewBox="0 0 1024 1024"><path d="M490 630 L490 390 C490 250 552 190 672 190 C792 190 856 262 856 342 C856 430 792 490 700 490 L402 490 M266 490 L242 490 M106 490 L106 490 M490 766 L490 790 M490 926 L490 926" fill="none" stroke="#fff" stroke-width="110" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+    `<g text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="110">` +
+    text(lx, label) + text(vx, value) + `</g></svg>`;
+}
+
+function svg(body, status = 200) {
+  return new Response(body, { status, headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "public, max-age=300, s-maxage=300" } });
 }
 
 function redirect(location) { return new Response(null, { status: 302, headers: { location } }); }

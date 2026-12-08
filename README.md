@@ -1,6 +1,8 @@
 # Prodline
 
-A SwiftUI iOS app (macOS later) for people who ship a project every cycle. You set your own rhythm (for example, 2 weeks building, 4 weeks observing, a new project every 2 weeks). Prodline turns that rhythm into weekday checkpoints, keeps you on deadline with streaks, XP and haptics, and pulls each project's numbers (visits, social views, revenue, custom metrics) through a small API.
+[![Prodline](https://api.prodline.build/badge/expbsn/prodline.svg)](https://prodline.build/?ref=badge)
+
+A SwiftUI iOS app (with a native Mac app) for people who ship a project every cycle. You set your own rhythm (for example, 2 weeks building, 4 weeks observing, a new project every 2 weeks). Prodline turns that rhythm into weekday checkpoints, keeps you on deadline with streaks, XP and haptics, and pulls each project's numbers (visits, social views, revenue, custom metrics) through a small API.
 
 ## Design
 

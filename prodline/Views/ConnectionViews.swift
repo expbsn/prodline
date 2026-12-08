@@ -308,6 +308,35 @@ struct APISpecView: View {
 
 // MARK: - GitHub
 
+/// Copies a README badge for the repo: its goal progress from prodline.json ("18/24 goals"), drawn by the relay
+/// and linking to Prodline. Public repos only: the relay reads the file without a token.
+struct ReadmeBadgeButton: View {
+    let ref: GitHubRepoRef
+    @State private var copied = false
+
+    static func markdown(_ ref: GitHubRepoRef) -> String {
+        "[![Prodline](\(AppSettings.defaultRelayURL)/badge/\(ref.owner)/\(ref.name).svg)](https://prodline.build/?ref=badge)"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                UIPasteboard.general.string = Self.markdown(ref)
+                Haptics.select()
+                withAnimation(.snappy) { copied = true }
+            } label: {
+                Label(copied ? "Copied: paste it into your README" : "Copy README badge",
+                      systemImage: copied ? "checkmark" : "doc.on.doc")
+                    .font(.ui(13, .semibold)).foregroundStyle(Theme.ink)
+            }
+            .buttonStyle(.plain)
+            Text("Shows the plan's progress, like “18/24 goals”, on the repo's page. Public repos only.")
+                .font(.ui(12)).foregroundStyle(Theme.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 enum RepoCheck: Equatable {
     case idle, running
     case ok(GitHubSnapshot)
@@ -383,6 +412,7 @@ struct GitHubFields: View {
                     if let plan = snap.planFile {
                         Label("prodline.json · \(plan.goals.count) goal\(plan.goals.count == 1 ? "" : "s")", systemImage: "doc.text")
                             .font(.ui(13, .medium)).foregroundStyle(Theme.ink)
+                        if let ref = GitHubRepoRef(repo) { ReadmeBadgeButton(ref: ref).padding(.top, 4) }
                     } else if let err = snap.planFileError {
                         Label(err, systemImage: "exclamationmark.triangle.fill")
                             .font(.ui(13, .medium)).foregroundStyle(Theme.danger)

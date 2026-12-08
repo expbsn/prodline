@@ -310,6 +310,8 @@
           <li>Keep <code>id</code>s stable; a missing file clears its open goals, an invalid one is reported and existing goals are kept.</li>
           <li>Building with Claude Code? The GitHub guide in the app has a prompt to copy into <code>CLAUDE.md</code>, so it keeps the plan current and ticks goals as it ships.</li>
         </ul>
+        <p id="badge"><b>README badge.</b> Show the plan's progress on the repo's page, like <code>18/24 goals</code>, updated within minutes of a push. In the app: the project → <b>Connection</b> → GitHub → <b>Check repo</b> → <b>Copy README badge</b>, or paste this with your repo (public repos only):</p>
+<pre><code>[![Prodline](https://api.prodline.build/badge/OWNER/REPO.svg)](https://prodline.build/?ref=badge)</code></pre>
 
         <h3 id="issues">Issues and milestones</h3>
         <p>Without <code>prodline.json</code>, issues in a GitHub milestone or labeled <code>prodline</code> become goals and tick off when closed. A milestone's due date picks the checkpoint; without one, the Nth milestone maps to the Nth checkpoint. Pull requests are ignored.</p>

@@ -10,6 +10,10 @@ A Cloudflare Worker with KV storage; everything fits Cloudflare's free plan (100
 GitHub ── webhook (signed) ──▶ relay ── silent push (APNs) ──▶ iPhone ── syncs that repo
 ```
 
+It also draws README badges: `GET /badge/<owner>/<repo>.svg` reads a public repo's `prodline.json` and answers
+with a shields-style SVG ("prodline | 18/24 goals"), cached for 5 minutes; anything it can't read still gets a
+grey badge, never a broken image.
+
 No accounts: a device registers with a random ID and a secret that stays on it; each project gets a hook
 (ID + secret) that the app generates and the user adds as a webhook to the repo. See `src/index.js` for
 the routes.

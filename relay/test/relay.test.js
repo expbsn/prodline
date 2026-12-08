@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { route, validSignature, apnsToken, apnsKey, runSchedules, liveActivityStartPayload, waitSource } from "../src/index.js";
+import { route, validSignature, apnsToken, apnsKey, runSchedules, liveActivityStartPayload, waitSource, badgeValue, badgeSVG } from "../src/index.js";
 
 /// In-memory stand-in for the KV namespace.
 function kv() {
@@ -326,4 +326,40 @@ test("Meta data deletion and deauthorize check the signature", async () => {
   r = await route(new Request(`${BASE}/oauth/meta/deauthorize`, { method: "POST", body: new URLSearchParams({ signed_request: signed }) }), env);
   assert.equal(r.status, 200);
   assert.equal((await route(new Request(body.url), env)).status, 200);
+});
+
+
+// MARK: README badge
+
+test("badge counts a public repo's goals from prodline.json", async () => {
+  const env = { RELAY: kv() };
+  const asked = [];
+  const http = async (url) => {
+    asked.push(url);
+    if (url.includes("/acme/app/")) return new Response(JSON.stringify({ goals: [{ id: "a", done: true }, { id: "b", done: true }, { id: "c" }] }));
+    if (url.includes("/acme/broken/")) return new Response("{ nope");
+    return new Response("Not Found", { status: 404 });
+  };
+  let r = await route(req("/badge/acme/app.svg", "GET"), env, undefined, http);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("content-type"), "image/svg+xml; charset=utf-8");
+  assert.match(r.headers.get("cache-control"), /max-age=300/);
+  const body = await r.text();
+  assert.match(body, /2\/3 goals/);
+  assert.match(body, /^<svg /);
+  assert.equal(asked[0], "https://raw.githubusercontent.com/acme/app/HEAD/prodline.json");
+
+  // Always an image, never a broken one in the README.
+  assert.match(await (await route(req("/badge/acme/missing.svg", "GET"), env, undefined, http)).text(), /no prodline\.json/);
+  assert.match(await (await route(req("/badge/acme/broken.svg", "GET"), env, undefined, http)).text(), /invalid prodline\.json/);
+  r = await route(req("/badge/..%2F/x.svg", "GET"), env, undefined, http);
+  assert.equal(r.status, 400);
+  assert.match(await r.text(), /not a repo/);
+});
+
+test("badge wording", () => {
+  assert.deepEqual(badgeValue({ goals: [] }), ["no goals yet", "#8E8E93"]);
+  assert.deepEqual(badgeValue({ goals: [{ done: true }, { done: true }] }), ["all 2 goals done", "#30B03C"]);
+  assert.deepEqual(badgeValue({ goals: [{ done: true }, { done: false }, {}] }), ["1/3 goals", "#30B03C"]);
+  assert.match(badgeSVG("a<b", "#000"), /a&lt;b/);
 });
