@@ -41,13 +41,15 @@ struct Momentum {
         }
 
         let goals = p.sortedMilestones.filter { $0.dueDate <= p.buildEnd || $0.isLaunch }.flatMap { $0.goals ?? [] }
-        let doneDates = goals.compactMap { $0.isDone ? ($0.doneAt ?? now) : nil }
+        let doneDates = goals.compactMap { $0.isDone ? ($0.doneAt ?? p.startDate) : nil }
+        // An active day is one the user moved something: numbers reaching targets don't count.
+        let actedDates = goals.compactMap { $0.isDone && !$0.isOutcome ? $0.doneAt : nil }
 
         let days = (0..<elapsed).map { i -> Day in
             let d = p.startDate.adding(days: i)
             let end = d.adding(days: 1)
             return Day(date: d, commits: perDay[key(d)] ?? 0, goalsDone: doneDates.filter { $0 < end }.count,
-                       goalsFinished: doneDates.filter { $0 >= d && $0 < end }.count)
+                       goalsFinished: actedDates.filter { $0 >= d && $0 < end }.count)
         }
         return Momentum(days: days, buildLength: buildLength, hasCommitData: hasData,
                         goalsDone: goals.filter(\.isDone).count, goalsTotal: goals.count)

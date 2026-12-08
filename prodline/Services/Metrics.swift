@@ -87,6 +87,8 @@ nonisolated struct MetricsPayload: Codable, Sendable, Equatable {
         /// A stage's id or name: `day` then counts from that stage's first day (its last day without one).
         var stage: String? = nil
         var done: Bool?
+        /// When it was done (optional). Without it, a goal that flips to done counts from the poll that saw it.
+        var doneAt: Date? = nil
         var url: String?
         /// Completes automatically once the metric reaches the target.
         var metric: Target?

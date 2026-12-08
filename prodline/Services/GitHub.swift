@@ -44,6 +44,7 @@ nonisolated struct GitHubSnapshot: Sendable, Equatable {
         var labels: [Label]
         var milestone: MilestoneRef?
         var pull_request: PullRef?
+        var closed_at: Date? = nil
 
         var isClosed: Bool { state == "closed" }
         var isPlanned: Bool { milestone != nil || labels.contains { $0.name.lowercased() == "prodline" } }
@@ -189,16 +190,29 @@ nonisolated struct GitHubClient: Sendable {
         }
     }
 
-    /// Commit times since `since`, newest first; up to three pages of 100.
+    /// Commit times since `since`, newest first; up to three pages of 100. Bots' commits (Dependabot, Actions,
+    /// Renovate…) are left out: they aren't the user's work and mustn't keep a streak alive.
     func commitDates(since: Date) async -> [Date] {
-        struct Commit: Decodable { struct Inner: Decodable { struct Author: Decodable { var date: Date? }; var committer: Author? }; var commit: Inner }
+        struct Commit: Decodable {
+            struct Inner: Decodable {
+                struct Person: Decodable { var name: String?; var date: Date? }
+                var author: Person?
+                var committer: Person?
+            }
+            struct Account: Decodable { var login: String?; var type: String? }
+            var commit: Inner
+            var author: Account?
+            var isBot: Bool {
+                author?.type == "Bot" || (author?.login ?? "").hasSuffix("[bot]") || (commit.author?.name ?? "").hasSuffix("[bot]")
+            }
+        }
         var out: [Date] = []
         for page in 1...3 {
             guard let data = try? await get("/commits", query: [.init(name: "since", value: MetricsPayload.iso(since)),
                                                                 .init(name: "per_page", value: "100"),
                                                                 .init(name: "page", value: "\(page)")]),
                   let batch = try? decode([Commit].self, data) else { break }
-            out += batch.compactMap { $0.commit.committer?.date }
+            out += batch.filter { !$0.isBot }.compactMap { $0.commit.committer?.date }
             if batch.count < 100 { break }
         }
         return out

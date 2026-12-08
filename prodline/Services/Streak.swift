@@ -1,16 +1,19 @@
 import Foundation
 
-/// The streak counts days, Duolingo style: a day counts when something moved in any project
-/// (a goal or checkpoint finished, or a commit to a linked repo). Today keeps the streak alive
-/// until midnight, so a streak only breaks after a whole day without progress.
+/// The streak counts days, Duolingo style: a day counts when the user moved something in any project
+/// (a goal or a goal-less checkpoint finished, or a commit to a linked repo that isn't a bot's). Today keeps
+/// the streak alive until midnight, so a streak only breaks after a whole day without progress. Things that
+/// happen on their own don't count: a number reaching a target, goals that arrived already done, and a
+/// checkpoint completing because its last goal did (its goals' own days count instead).
 enum Streak {
     /// Every day with progress, across all projects.
     static func activeDays(_ projects: [Project]) -> Set<Date> {
         var days = Set<Date>()
         for p in projects {
             for m in p.milestones ?? [] {
-                if let done = m.completedAt { days.insert(done.startOfDay) }
-                for g in m.goals ?? [] where g.isDone {
+                let goals = m.goals ?? []
+                if goals.isEmpty, let done = m.completedAt { days.insert(done.startOfDay) }
+                for g in goals where g.isDone && !g.isOutcome {
                     if let at = g.doneAt { days.insert(at.startOfDay) }
                 }
             }

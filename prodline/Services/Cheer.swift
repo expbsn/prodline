@@ -13,23 +13,31 @@ enum Cheer {
 
     // MARK: Goals
 
-    struct DoneGoal { let title: String; let project: String; let late: Bool }
+    /// `reached`: a number got there on its own, so the message doesn't credit the user with doing it.
+    struct DoneGoal { let title: String; let project: String; let late: Bool; var reached = false }
 
     static func goals(_ goals: [DoneGoal], xp: Int) {
         guard enabled, let first = goals.first else { return }
         let lines: (String, String)
         if goals.count == 1 {
-            lines = first.late ? lateGoal(first, xp: xp) : goal(first, xp: xp)
+            lines = first.reached ? reachedGoal(first, xp: xp) : first.late ? lateGoal(first, xp: xp) : goal(first, xp: xp)
         } else {
             let projects = Set(goals.map(\.project))
             let place = projects.count == 1 ? first.project : "\(projects.count) projects"
-            lines = pick([
+            lines = goals.allSatisfy(\.reached) ? ("\(goals.count) targets hit", "\(place) got there on its own. +\(xp) XP.") : pick([
                 ("\(goals.count) goals off the list", "That's +\(xp) XP in \(place). Someone's in the zone."),
                 ("\(goals.count) goals, one push", "\(place) just moved. +\(xp) XP."),
                 ("Combo! \(goals.count) goals done", "+\(xp) XP in \(place). Keep the streak warm."),
             ], seed: goals.count + xp)
         }
         post(id: "goals-\(UUID().uuidString)", title: lines.0, body: lines.1, thread: first.project)
+    }
+
+    private static func reachedGoal(_ g: DoneGoal, xp: Int) -> (String, String) {
+        pick([
+            ("\(g.project) reached it: \(g.title)", "The numbers got there. +\(xp) XP."),
+            ("Target hit: \(g.title)", "\(g.project) got there on its own. +\(xp) XP."),
+        ], seed: g.title.count)
     }
 
     private static func goal(_ g: DoneGoal, xp: Int) -> (String, String) {

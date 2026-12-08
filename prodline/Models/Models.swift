@@ -256,11 +256,16 @@ final class Goal {
 
     var source: GoalSource { GoalSource(rawValue: sourceRaw) ?? .manual }
 
-    func setDone(_ done: Bool, at date: Date = .now) {
+    /// `at` is when it got done; nil when that's unknown (it arrived from a source already done).
+    func setDone(_ done: Bool, at date: Date? = .now) {
         guard done != isDone else { return }
         isDone = done
         doneAt = done ? date : nil
     }
+
+    /// Done by a number reaching its target rather than by something the user did: it doesn't light the
+    /// streak or count as an active day, and its notification says it was reached.
+    var isOutcome: Bool { metricKey != nil || source == .metric }
 }
 
 @Model

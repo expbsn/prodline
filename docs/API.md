@@ -60,10 +60,11 @@ Projects can tell Prodline what has to be done by each checkpoint. Add a `goals`
 | `checkpoint` | 1-based position in the project's deadline list (checkpoints, then "Ship it", then "Traction review"). |
 | `due` | Alternative to `checkpoint`: the goal lands on the first deadline on or after this date. Neither → next open deadline. |
 | `done` | Ticks the goal off. |
+| `doneAt` | Optional ISO 8601 time it was done. Counts that day for the streak; without it, a goal that flips to done counts from the poll that saw it, and one that arrives already done doesn't count. |
 | `metric` | Ticks itself when the metric (built-in or custom key) reaches `target`. |
 
 - When `goals` is present it is the full list: goals missing from it are removed (unless already done).
-- A checkpoint whose goals are all done **completes automatically** (XP and streak as if tapped).
+- A checkpoint whose goals are all done **completes automatically** (with XP). The streak counts the days its goals were done, not the moment it completed; goals reached by a `metric` never light the streak, since nobody did anything that day.
 - Goals from your API or GitHub replace on-device suggestions on the same checkpoint.
 
 ### Other goal sources

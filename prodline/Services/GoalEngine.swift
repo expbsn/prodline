@@ -17,6 +17,8 @@ enum GoalEngine {
         var done: Bool
         var metricKey: String?
         var target: Double?
+        /// When the source says it was done (an issue's close time, the push that changed prodline.json).
+        var doneAt: Date? = nil
     }
 
     // MARK: Placement
@@ -72,7 +74,7 @@ enum GoalEngine {
         let incoming = goals.map {
             Incoming(externalID: "api:\($0.id)", title: $0.title, detail: $0.detail ?? "", url: $0.url ?? "",
                      checkpoint: $0.checkpoint, due: due(of: $0, spans: spans, in: project), done: $0.done ?? false,
-                     metricKey: $0.metric?.key, target: $0.metric?.target)
+                     metricKey: $0.metric?.key, target: $0.metric?.target, doneAt: $0.doneAt)
         }
         sync(incoming, prefix: "api:", source: .api, project: project, context: context)
     }
@@ -85,7 +87,7 @@ enum GoalEngine {
         if let plan = snap.planFile {
             // prodline.json is the plan: its checkpoints and goals, nothing else.
             project.followsPlanFile = true
-            applyPlan(plan, project: project, context: context)
+            applyPlan(plan, project: project, context: context, changedAt: snap.lastCommit)
             return
         }
         // A file that can't be read keeps what came from it until it can; otherwise GitHub syncs as usual.
@@ -110,7 +112,8 @@ enum GoalEngine {
         PlanStages.place(stage: g.stage, day: g.day, due: g.due, spans: spans, start: project.startDate, seed: project.id)?.date
     }
 
-    static func applyPlan(_ plan: GitHubSnapshot.PlanFile, project: Project, context: ModelContext) {
+    /// `changedAt`: the repo's last push, when goals the file marks done were most likely ticked.
+    static func applyPlan(_ plan: GitHubSnapshot.PlanFile, project: Project, context: ModelContext, changedAt: Date? = nil) {
         // The file's stages first: checkpoints and goals can be placed by stage.
         if let fileStages = plan.stages, !fileStages.isEmpty {
             let merged = PlanStages.merge(fileStages, seed: project.id, current: project.stages)
@@ -136,7 +139,7 @@ enum GoalEngine {
             for m in project.milestones ?? [] {
                 for g in m.goals ?? [] where !g.externalID.hasPrefix("file:") { context.delete(g) }
             }
-            syncPlanFile(plan.goals, project: project, context: context, strict: true)
+            syncPlanFile(plan.goals, project: project, context: context, strict: true, changedAt: changedAt)
             return
         }
 
@@ -180,7 +183,7 @@ enum GoalEngine {
         for m in keep {
             for g in m.goals ?? [] where !g.externalID.hasPrefix("file:") { context.delete(g) }
         }
-        syncPlanFile(plan.goals, project: project, context: context, strict: true)
+        syncPlanFile(plan.goals, project: project, context: context, strict: true, changedAt: changedAt)
         // The file decides what's done: a checkpoint with open goals isn't finished, whatever it was before
         // (it completes again, with XP, once its goals are done).
         for m in keep where m.isDone && (m.goals ?? []).contains(where: { !$0.isDone }) {
@@ -197,17 +200,18 @@ enum GoalEngine {
                 if let d = m.due_on { due = d } else { checkpoint = (ordered.firstIndex(of: m) ?? 0) + 1 }
             }
             return Incoming(externalID: "gh:\(issue.number)", title: issue.title, url: issue.html_url,
-                            checkpoint: checkpoint, due: due, done: issue.isClosed)
+                            checkpoint: checkpoint, due: due, done: issue.isClosed, doneAt: issue.closed_at)
         }
     }
 
-    static func syncPlanFile(_ goals: [MetricsPayload.RemoteGoal], project: Project, context: ModelContext, strict: Bool = false) {
+    static func syncPlanFile(_ goals: [MetricsPayload.RemoteGoal], project: Project, context: ModelContext, strict: Bool = false,
+                             changedAt: Date? = nil) {
         // Chronological: by day/date, keeping the file's order within a day.
         let spans = project.spans()
         let incoming = goals.enumerated().map { i, g in
             (i, Incoming(externalID: "file:\(g.id)", title: g.title, detail: g.detail ?? "", url: g.url ?? "",
                          checkpoint: g.checkpoint, due: due(of: g, spans: spans, in: project), done: g.done ?? false,
-                         metricKey: g.metric?.key, target: g.metric?.target))
+                         metricKey: g.metric?.key, target: g.metric?.target, doneAt: g.doneAt ?? changedAt))
         }
         .sorted { ($0.1.due ?? .distantFuture, $0.0) < ($1.1.due ?? .distantFuture, $1.0) }
         .map(\.1)
@@ -224,13 +228,16 @@ enum GoalEngine {
         for (i, item) in incoming.enumerated() {
             guard let target = milestone(checkpoint: item.checkpoint, due: item.due, in: project) else { continue }
             let goal: Goal
+            let isNew: Bool
             if let g = byID.removeValue(forKey: item.externalID) {
+                isNew = false
                 goal = g
                 // Don't pull goals out of a checkpoint that's already completed.
                 if g.milestone?.id != target.id, strict || (!(g.milestone?.isDone ?? false) && !target.isDone) {
                     g.milestone = target
                 }
             } else {
+                isNew = true
                 goal = Goal(title: item.title, source: source, externalID: item.externalID, order: i)
                 context.insert(goal)
                 goal.milestone = target
@@ -243,7 +250,11 @@ enum GoalEngine {
             goal.order = i
             goal.metricKey = item.metricKey
             goal.target = item.target
-            if item.metricKey == nil || item.done { goal.setDone(item.done) }
+            // When it got done: the source's own time if it gives one, never "now" for a goal that was already
+            // done before we saw it (that's not something done today), else the poll that saw it flip.
+            let now = Date.now
+            let at = item.doneAt.map { min($0, now) } ?? (isNew ? nil : now)
+            if item.metricKey == nil || item.done { goal.setDone(item.done, at: at) }
             if let m = goal.milestone { touched.insert(m.id) }
         }
 
@@ -388,7 +399,7 @@ enum GoalEngine {
         Cheer.goals(paid.map { item in
             let due = item.goal.milestone?.dueDate ?? .distantFuture
             return Cheer.DoneGoal(title: item.goal.title, project: item.project.name,
-                                  late: (item.goal.doneAt ?? now).startOfDay > due)
+                                  late: (item.goal.doneAt ?? now).startOfDay > due, reached: item.goal.isOutcome)
         }, xp: xp)
         let projectsHit = Set(paid.map { $0.project.id })
         let subtitle: String
