@@ -179,7 +179,7 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   margin: clamp(48px, 5vw, 72px) auto 0;
   perspective: 2400px;
 }
-.mac { position: relative; width: 90cqw; margin-right: auto; animation: rise 1.6s cubic-bezier(.2,.7,.2,1) .55s both; transform-origin: 50% 100%; }
+.mac { --mw: 90cqw; position: relative; width: var(--mw); margin-right: auto; animation: rise 1.6s cubic-bezier(.2,.7,.2,1) .55s both; transform-origin: 50% 100%; }
 /* the window's own green light: the project color at the top of the page spills past its frame */
 .mac::before {
   content: "";
@@ -196,6 +196,49 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   animation: glow 2s ease 1.3s forwards;
 }
 .mac img { width: 100%; filter: drop-shadow(0 0 1px rgba(255,255,255,.28)) drop-shadow(0 50px 90px rgba(0,0,0,.6)); }
+/* Liquid glass on the window's rim, over its top third: a band that half overhangs the frame, blurring,
+   brightening and saturating what's under it (the window's edge and the green light behind it), lit along both
+   edges, brightest at the top corners. Sizes follow the window (--mw): radius 1.8% of its width, height 59.2%. */
+.mac-glass {
+  --out: calc(var(--mw) * .007);
+  --band: calc(var(--mw) * .013);
+  --r: calc(var(--mw) * .018 + var(--out));
+  position: absolute;
+  z-index: 1;
+  left: calc(-1 * var(--out));
+  right: calc(-1 * var(--out));
+  top: calc(-1 * var(--out));
+  height: calc(var(--mw) * .592 / 3 + var(--out));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.mac-glass i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--mw) * .592 + 2 * var(--out));
+  padding: var(--band);
+  border-radius: var(--r);
+  background:
+    radial-gradient(28% 70% at 9% 0%, rgba(255,255,255,.55), transparent 70%),
+    radial-gradient(22% 60% at 93% 0%, rgba(255,255,255,.32), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 30%, rgba(255,255,255,.03));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.14), inset 0 -1px 2px rgba(0,0,0,.25);
+  -webkit-backdrop-filter: blur(5px) saturate(190%) brightness(1.15);
+  backdrop-filter: blur(5px) saturate(190%) brightness(1.15);
+  /* only the band: the window shows through untouched inside it */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* the inner edge of the glass catches the light too */
+.mac-glass i::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--band) - 1px);
+  border-radius: calc(var(--r) - var(--band) + 1px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.22), 0 1px 0 1px rgba(255,255,255,.1);
+}
 @keyframes rise { from { opacity: 0; transform: translateY(90px) rotateX(16deg) scale(.96); } to { opacity: 1; transform: none; } }
 .hero-phone {
   position: absolute;
@@ -628,7 +671,7 @@ h3 { font-size: 22px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em
   .cta-row { gap: 10px; margin-top: 28px; flex-wrap: nowrap; width: 100%; }
   .cta-row .btn { flex: 1; padding: 0 14px; }
   .stage { width: calc(100% + 16px); margin: 48px -16px 0 0; padding-bottom: 10cqw; }
-  .mac { width: 84cqw; }
+  .mac { --mw: 84cqw; }
   .hero-phone { width: 32cqw; bottom: 0; right: 4cqw; padding: 1cqw; border-radius: 6.2cqw; }
   .hero-phone img { border-radius: 5.2cqw; }
   .hero-phone::after { top: 2.9cqw; width: 8.6cqw; height: 2.5cqw; }
