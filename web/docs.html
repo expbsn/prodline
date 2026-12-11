@@ -18,7 +18,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Prodline on Mac and iPhone: watch your side projects take off">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Prodline docs: integrations, GitHub and your own endpoint", "description": "Set up Prodline: every integration, GitHub, instant updates and your own endpoint, step by step.", "url": "https://prodline.build/docs", "inLanguage": "en", "dateModified": "2026-12-02", "about": {"@id": "https://prodline.build/#app"}, "publisher": {"@id": "https://prodline.build/#org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Prodline", "item": "https://prodline.build/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://prodline.build/docs"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Prodline docs: integrations, GitHub and your own endpoint", "description": "Set up Prodline: every integration, GitHub, instant updates and your own endpoint, step by step.", "url": "https://prodline.build/docs", "inLanguage": "en", "dateModified": "2026-12-11", "about": {"@id": "https://prodline.build/#app"}, "publisher": {"@id": "https://prodline.build/#org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Prodline", "item": "https://prodline.build/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://prodline.build/docs"}]}]}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" href="fonts/Afacad-upright.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
       <ol>
         <li><a href="#overview">Three ways in</a></li>
         <li><a href="#integrations">Integrations</a><ol><li><a href="#revenue">Revenue and stores</a></li><li><a href="#analytics">Analytics</a></li><li><a href="#hosting">Hosting</a></li><li><a href="#newsletters">Newsletters</a></li><li><a href="#community">Launches, packages and social</a></li></ol></li>
-        <li><a href="#github">GitHub</a><ol><li><a href="#prodline-json">prodline.json</a></li><li><a href="#issues">Issues and milestones</a></li><li><a href="#instant">Instant updates</a></li></ol></li>
+        <li><a href="#github">GitHub</a><ol><li><a href="#prodline-json">prodline.json</a></li><li><a href="#stages">Stages</a></li><li><a href="#issues">Issues and milestones</a></li><li><a href="#instant">Instant updates</a></li></ol></li>
         <li><a href="#endpoint">Your own endpoint</a><ol><li><a href="#endpoint-response">Response</a></li><li><a href="#endpoint-goals">Goals</a></li><li><a href="#endpoint-github">GitHub as the endpoint</a></li><li><a href="#endpoint-polling">Polling and errors</a></li></ol></li>
         <li><a href="#seamless">A seamless setup</a></li>
       </ol>
@@ -239,7 +239,7 @@
           <p class="provides">Views on videos posted since the start, and followers</p>
           <div class="intg-cols">
             <div><p class="label">You'll need</p><ul class="need"><li><b>Your TikTok login</b> <span>read-only, kept in your Keychain</span></li></ul></div>
-            <div><p class="label">Set up</p><ol class="steps"><li>\(ThisDevice.tap) Continue with TikTok and sign in to the account you post from.</li><li>Prodline only gets read access to your profile stats and video list. It can&#x27;t post or change anything.</li><li>Views add up over videos posted since the project&#x27;s start. Followers is the account&#x27;s total right now.</li></ol></div>
+            <div><p class="label">Set up</p><ol class="steps"><li>Tap Continue with TikTok and sign in to the account you post from.</li><li>Prodline only gets read access to your profile stats and video list. It can&#x27;t post or change anything.</li><li>Views add up over videos posted since the project&#x27;s start. Followers is the account&#x27;s total right now.</li></ol></div>
           </div>
         </article>
         <article class="intg-doc" id="instagram">
@@ -247,7 +247,7 @@
           <p class="provides">Views on your content and followers</p>
           <div class="intg-cols">
             <div><p class="label">You'll need</p><ul class="need"><li><b>Your Instagram login</b> <span>read-only, kept in your Keychain</span></li></ul></div>
-            <div><p class="label">Set up</p><ol class="steps"><li>Instagram only shares insights for professional accounts. If yours is personal, switch to Creator or Business in Instagram&#x27;s settings first (free).</li><li>\(ThisDevice.tap) Continue with Instagram and sign in. Prodline only gets read access to your insights.</li><li>Views are Instagram&#x27;s daily account views, which can lag up to two days.</li><li>The sign-in lasts 60 days and renews itself while you use Prodline.</li></ol></div>
+            <div><p class="label">Set up</p><ol class="steps"><li>Instagram only shares insights for professional accounts. If yours is personal, switch to Creator or Business in Instagram&#x27;s settings first (free).</li><li>Tap Continue with Instagram and sign in. Prodline only gets read access to your insights.</li><li>Views are Instagram&#x27;s daily account views, which can lag up to two days.</li><li>The sign-in lasts 60 days and renews itself while you use Prodline.</li></ol></div>
           </div>
         </article>
         <article class="intg-doc" id="product-hunt">
@@ -290,21 +290,31 @@
         <p>Open the project → <b>Connection</b> → <b>GitHub</b> and enter the repository as <code>owner/repo</code>. A token is optional: add one for private repositories and a higher rate limit (it stays in the Keychain). Prodline reads the repo every 10 minutes, counts commits toward Momentum and your streak, and turns the README and open issues into goal suggestions.</p>
 
         <h3 id="prodline-json">prodline.json: your plan in the repo</h3>
-        <p>Add <code>prodline.json</code> at the root of the repository and it becomes the project's plan: exactly its checkpoints and goals, nothing else. Mark a goal done in a commit and it ticks itself in the app.</p>
+        <p>Add <code>prodline.json</code> at the root of the repository and it becomes the project's plan: exactly its stages, checkpoints and goals, nothing else. Mark a goal done in a commit and it ticks itself in the app.</p>
 <pre><code>{
   "version": 1,
+  "stages": [
+    { "id": "build",   "name": "Build",   "days": 21 },
+    { "id": "launch",  "name": "Launch",  "days": 7 },
+    { "id": "observe", "name": "Observe", "days": 28, "decides": true }
+  ],
   "checkpoints": [
-    { "day": 4,  "title": "Core loop" },
-    { "day": 10, "title": "Onboarding" }
+    { "stage": "build",  "day": 7,  "title": "Core loop" },
+    { "stage": "build",  "day": 21, "title": "Beta ready" },
+    { "stage": "launch", "title": "Launch week" }
   ],
   "goals": [
-    { "id": "streak-card", "title": "Shareable streak card", "day": 4, "done": true },
-    { "id": "paywall",     "title": "Paywall screen",        "day": 10 },
-    { "id": "signups-50",  "title": "Reach 50 signups",      "day": 10, "metric": { "key": "signups", "target": 50 } }
+    { "id": "streak-card", "title": "Ship the streak card", "stage": "build",  "day": 5, "done": true },
+    { "id": "paywall",     "title": "Add the paywall",      "stage": "build",  "day": 18 },
+    { "id": "launch-post", "title": "Post the launch",      "stage": "launch", "day": 2 },
+    { "id": "signups-50",  "title": "Reach 50 signups",     "stage": "launch", "metric": { "key": "signups", "target": 50 } }
   ]
 }</code></pre>
         <ul class="plain">
-          <li><code>day</code> counts from the project's start (day 1 = start date), so the plan follows schedule changes. A goal lands on the first checkpoint on or after its day. <code>"due": "YYYY-MM-DD"</code> works for fixed dates.</li>
+          <li id="stages"><code>stages</code> (optional) replaces the project's stages, in order. <code>days</code> is the stage's length (1 to 120); <code>"decides": true</code> ends that stage with the keep, pivot or kill call. <code>id</code> defaults to the name; keep it stable.</li>
+          <li>While the file lists stages they can't be edited in the app. Moving on to the next stage is still confirmed in the app; the file never marks a stage done. Stages you finished stay finished, and finished stages the file drops stay at the front. Remove <code>stages</code> and the project keeps the last ones, editable again.</li>
+          <li>With <code>"stage"</code>, a checkpoint's or goal's <code>day</code> counts from that stage's first day (day 1), so it moves with the stage when an earlier one runs over or ends early. A checkpoint with a stage and no day sits on the stage's last day. <code>"stage"</code> takes the stage's id or name.</li>
+          <li>Without <code>"stage"</code>, <code>day</code> counts from the project's start (day 1 = start date). <code>"due": "YYYY-MM-DD"</code> works for fixed dates. A goal lands on the first checkpoint on or after its day.</li>
           <li>Without <code>checkpoints</code>, the goals' days become the checkpoints.</li>
           <li><code>metric</code> goals tick themselves when the number reaches the target.</li>
           <li>Keep <code>id</code>s stable; a missing file clears its open goals, an invalid one is reported and existing goals are kept.</li>
@@ -373,7 +383,7 @@ app.get("/api/prodline", (req, res) => {
   { "id": "launch-post", "title": "Launch post published", "due": "2026-10-08T00:00:00Z" },
   { "id": "signups-500", "title": "500 signups", "checkpoint": 4, "metric": { "key": "signups", "target": 500 } }
 ]</code></pre>
-        <p><code>checkpoint</code> is the 1-based position in the project's deadlines; <code>due</code> places a goal on the first deadline on or after a date. A checkpoint whose goals are all done completes by itself, with XP and streak as if you tapped it.</p>
+        <p><code>checkpoint</code> is the 1-based position in the project's deadlines; <code>due</code> places a goal on the first deadline on or after a date. <code>"stage"</code> with a stage's name places a goal in that stage, like in <code>prodline.json</code>. Add <code>"doneAt"</code> with the time a goal was done so your streak counts the right day. A checkpoint whose goals are all done completes by itself with XP; the streak counts the days its goals were done, and goals reached by a <code>metric</code> don't light it.</p>
 
         <h3 id="endpoint-github">GitHub as the endpoint</h3>
         <p>No server? A GitHub Action can publish the file for you. In the app, the endpoint page's “Use GitHub as the endpoint” guide has the workflow to copy into <code>.github/workflows/</code>. On every push and every 6 hours it writes <code>metrics.json</code> to a <code>metrics</code> branch; use <code>https://raw.githubusercontent.com/&lt;owner&gt;/&lt;repo&gt;/metrics/metrics.json</code> as the endpoint, with no key. Works for public repositories.</p>

@@ -129,6 +129,7 @@
     {"id": "mac-stage-header", "title": "Move the Mac project's stage button into its header", "stage": "launch", "day": 35, "done": true},
     {"id": "site-device-header", "title": "Show the Mac and iPhone apps in the site header", "stage": "launch", "day": 35, "done": true},
     {"id": "honest-streak", "title": "Grow the streak only on days the user did something", "stage": "launch", "day": 40, "done": true},
-    {"id": "readme-badge", "title": "Add a README badge that shows a repo's goal progress", "stage": "launch", "day": 40, "done": true}
+    {"id": "readme-badge", "title": "Add a README badge that shows a repo's goal progress", "stage": "launch", "day": 40, "done": true},
+    {"id": "docs-plan-stages", "title": "Document stages in prodline.json on the docs page", "stage": "launch", "day": 43, "done": true}
   ]
 }

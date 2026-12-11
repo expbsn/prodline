@@ -18,7 +18,7 @@
 
 - [Home](https://prodline.build/): what Prodline does, how it works, integrations and features
 - [Docs](https://prodline.build/docs): setting up every integration, GitHub, instant updates and a custom endpoint
-- [prodline.json format](https://prodline.build/docs#prodline-json): the plan file coding assistants can keep up to date in a repo
+- [prodline.json format](https://prodline.build/docs#prodline-json): the plan file (stages, checkpoints and goals) coding assistants can keep up to date in a repo
 - [Custom endpoint format](https://prodline.build/docs#endpoint): the JSON a project's own API returns
 - [FAQ & support](https://prodline.build/faq): common questions and how to get help
 - [Privacy](https://prodline.build/privacy): no account, no tracking; projects stay on the device and in iCloud
