@@ -24,12 +24,14 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+#if DEBUG
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_prodline._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Prodline connects to a test server on your Mac when you load the demo projects.</string>
+#endif
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

@@ -276,11 +276,12 @@ struct CreateProjectFlow: View {
                     .padding(.vertical, 14)
                     .inputField(focused: focus == .details)
             }
-
-            collaborators
+            // The collaborators row ("Coming soon") is left out until sharing exists: App Review turns
+            // down placeholders for features that aren't there.
         }
     }
 
+    /// Not shown yet; see above.
     private var collaborators: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {

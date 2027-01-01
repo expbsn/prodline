@@ -136,7 +136,7 @@ do {
     // Menu bar, right side: Prodline's icon (open), then the system items and the clock.
     ctx.setFillColor(rgb(0xF4F4F6, 0.82)); ctx.fill(CGRect(x: screen.minX, y: top - barH, width: screen.width, height: barH))
     ctx.setFillColor(rgb(0x000000, 0.08)); ctx.fill(CGRect(x: screen.minX, y: top - barH, width: screen.width, height: 1.5))
-    let clock = NSAttributedString(string: "Tue 27 Oct  9:41", attributes: [.font: ui(13 * k, .medium), .foregroundColor: rgb(0x1C1C1E)])
+    let clock = NSAttributedString(string: "Fri 1 Jan  9:41", attributes: [.font: ui(13 * k, .medium), .foregroundColor: rgb(0x1C1C1E)])
     let clockLine = CTLineCreateWithAttributedString(clock)
     let clockW = CTLineGetTypographicBounds(clockLine, nil, nil, nil)
     var x = screen.maxX - 14 * k - clockW

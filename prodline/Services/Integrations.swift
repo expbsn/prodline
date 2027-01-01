@@ -285,8 +285,9 @@ nonisolated enum IntegrationKind: String, Codable, CaseIterable, Identifiable, S
     /// is then the token bundle the sign-in hands back.
     var usesSignIn: Bool { [.tiktok, .instagram, .threads].contains(self) }
 
-    /// Offered in the picker. Threads is built but waits until the Meta app has the Threads API.
-    var isAvailable: Bool { self != .threads }
+    /// Offered in the picker. The social sign-ins are built but wait until TikTok and Meta approve their
+    /// apps: until then only test accounts could sign in. Connections made before keep working.
+    var isAvailable: Bool { ![.tiktok, .instagram, .threads].contains(self) }
 
     var secretPlaceholder: String {
         switch self {

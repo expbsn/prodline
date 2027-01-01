@@ -130,6 +130,8 @@
     {"id": "site-device-header", "title": "Show the Mac and iPhone apps in the site header", "stage": "launch", "day": 35, "done": true},
     {"id": "honest-streak", "title": "Grow the streak only on days the user did something", "stage": "launch", "day": 40, "done": true},
     {"id": "readme-badge", "title": "Add a README badge that shows a repo's goal progress", "stage": "launch", "day": 40, "done": true},
-    {"id": "docs-plan-stages", "title": "Document stages in prodline.json on the docs page", "stage": "launch", "day": 43, "done": true}
+    {"id": "docs-plan-stages", "title": "Document stages in prodline.json on the docs page", "stage": "launch", "day": 43, "done": true},
+    {"id": "store-ready-1-0", "title": "Hide TikTok, Instagram and placeholders for App Review", "stage": "launch", "day": 64, "done": true},
+    {"id": "store-shots-stages", "title": "Retake the App Store screenshots with stages", "stage": "launch", "day": 64, "done": true}
   ]
 }

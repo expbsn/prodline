@@ -34,7 +34,7 @@ The name and subtitle carry the most search weight, so together they cover "side
 
 **Copyright**
 ```
-2026 Kian Jain
+2027 Kian Jain
 ```
 
 ### Version information (iPhone version; repeat for the Mac version)
@@ -51,12 +51,12 @@ indie,hacker,startup,founder,launch,saas,maker,mvp,revenue,stripe,analytics,plan
 
 **Description** (the first three lines show before "more", so they carry the pitch)
 ```
-Most side projects don't fail. They fade out. Prodline puts each one on a short clock: build it in two weeks, launch it, watch the real numbers, then decide to keep, pivot or kill it.
+Most side projects don't fail. They fade out. Prodline puts each one on a short clock: build it, launch it, watch the real numbers, then decide to keep, pivot or kill it.
 
 Made for indie hackers, makers and solo founders with more ideas than evenings.
 
-BUILD IN CHECKPOINTS
-Every project gets a build phase of about two weeks, split into checkpoints with concrete goals and deadlines. Link a GitHub repo and its issues turn into goals; your commits count toward your momentum.
+PLAN IN STAGES AND CHECKPOINTS
+Give every project its own stages, like Build, Launch and Observe, each with a planned length. Checkpoints with concrete goals and deadlines sit inside them. When a stage runs over, the rest moves back instead of breaking. Link a GitHub repo and its issues turn into goals, or keep the whole plan in a prodline.json file your coding assistant updates as it ships.
 
 LIVE NUMBERS, NO SPREADSHEET
 Connect the tools you already use and revenue, MRR, visitors, downloads, signups and views come in by themselves. Goals like "first sale" or "100 visitors" tick themselves off the moment they happen.
@@ -65,11 +65,11 @@ Connect the tools you already use and revenue, MRR, visitors, downloads, signups
 • Analytics: Plausible, Umami, Fathom, PostHog, Simple Analytics
 • Hosting: Vercel, Netlify
 • Newsletters: Kit, Buttondown, beehiiv
-• Launches and social: YouTube, TikTok, Instagram, Bluesky, Product Hunt, Hacker News, npm
+• Launches and social: YouTube, Bluesky, Product Hunt, Hacker News, npm
 • Code: GitHub issues, commits and a plan file in your repo
 
 KEEP, PIVOT OR KILL
-After launch, Prodline watches the numbers against the targets you set. When the observe phase ends it suggests a verdict, so you decide on data instead of a feeling.
+After launch, Prodline watches the numbers against the targets you set. When the deciding stage ends it suggests a verdict, so you decide on data instead of a feeling.
 
 A STREAK WORTH KEEPING
 Tick off goals, earn XP and keep your streak alive. A weekly wrap shows what you shipped. Home Screen and Lock Screen widgets and a deadline Live Activity keep the next checkpoint in sight.
@@ -101,8 +101,8 @@ Matches `PrivacyInfo.xcprivacy`. **Tracking: No.**
 
 | Data type | Collected | Linked to the user | Used for tracking | Purpose |
 |---|---|---|---|---|
-| Identifiers → Device ID | Yes (push token, only when instant GitHub updates are on) | No | No | App Functionality |
-| User Content → Other User Content | Yes (the GitHub repo name, sent to the relay for instant updates) | No | No | App Functionality |
+| Identifiers → Device ID | Yes (push tokens, for instant GitHub updates and deadline Live Activities) | No | No | App Functionality |
+| User Content → Other User Content | Yes (the GitHub repo name, sent to the relay for instant updates; the project name, checkpoint title, up to three goal titles and the deadline, for deadline Live Activities that start while the app is closed) | No | No | App Functionality |
 
 Everything else: **not collected**. Projects sync through the user's private iCloud database (that's not data we collect). Feedback goes out as an email the user sends from Mail.
 
@@ -119,8 +119,8 @@ Already answered in the build (`ITSAppUsesNonExemptEncryption = NO`). Nothing to
 Prodline has no account and no backend for user data: projects are stored on the device and synced through the user's private iCloud database.
 
 To try it:
-1. Finish the short onboarding, then tap "New project" and create a project.
-2. Open the project. Under "Connected", tap + to see the integrations.
+1. Finish the short onboarding, then tap "New project" and create a project. You can keep the suggested stages (for example Build and Observe) or change them.
+2. Open the project, tap "Connection", then "Integrations" to see the services.
 3. Most integrations need the user's own API key for that service. Three work without one, so you can see live data: Hacker News, npm and Bluesky. GitHub works without a token for public repositories: link the repository "expbsn/prodline". Its issues become goals, and its prodline.json plan file adds goals that tick off as the developer pushes.
 4. Take a screenshot anywhere in the app to see the feedback prompt (it opens Mail).
 
@@ -156,7 +156,7 @@ Each one is the real screen in a drawn iPhone 17 Pro (silver), lit from the top 
 | 1 | Finish what you start. | Every side project on a short clock. | Dash, Habit Hero in the carousel |
 | 2 | Numbers that come in on their own. | Revenue and visitors, live from Stripe. | Tiny Invoice: timeline, traction chart, Stripe and Plausible connected |
 | 3 | A deadline for every step. | Checkpoints, goals and a streak. | Plan: streak, week strip, today's checkpoints with goals |
-| 4 | 25+ services, connected. | Your keys stay in your Keychain. | The integration picker |
+| 4 | 20+ services, connected. | Your keys stay in your Keychain. | The integration picker |
 | 5 | Keep, pivot or kill. | Decide on numbers, not on a feeling. | Pixel Quest's decision, targets met, Keep suggested |
 | 6 | Always in sight. | Your next deadline on the Home Screen. | Widgets on a neutral Home Screen |
 
@@ -177,7 +177,7 @@ Each one is the real screen in a drawn iPhone 17 Pro (silver), lit from the top 
 | Project | Phase | Connected | Numbers |
 |---|---|---|---|
 | Tiny Invoice | Observing, day 12 | Stripe, Plausible | $1,240 revenue · 3,180 visits · 46 sales |
-| Pixel Quest | Observing, day 26, targets met | App Store Connect, YouTube, TikTok | 2,860 downloads · 41.2K views · 312 followers |
+| Pixel Quest | Observing, day 26, targets met | App Store Connect, YouTube, Bluesky | 2,860 downloads · 41.2K views · 312 followers |
 | Habit Hero | Building, day 9 | App Store Connect, RevenueCat | 86 downloads · 14 trials · $38 |
 | Side Shop | Building, day 3 | Shopify, Plausible | 180 visits |
 | Moonlog | Observing again after a Keep | Kit, Bluesky | 1,920 subscribers |

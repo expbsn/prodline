@@ -963,7 +963,7 @@ struct OnboardingView: View {
     /// fit the picked win first. The rest are in the project settings.
     private var onboardingKinds: [IntegrationKind] {
         // Vercel keeps its generic triangle (its real logo needs written permission), but deploys matter.
-        let withLogo = IntegrationKind.allCases.filter { $0.logo != nil } + [.vercel]
+        let withLogo = IntegrationKind.allCases.filter { $0.logo != nil && $0.isAvailable } + [.vercel]
         let first: [IntegrationKind] = switch profile.successFocus {
         case .money: [.stripe, .revenueCat]
         case .users: [.revenueCat, .stripe]

@@ -209,7 +209,7 @@ let shots = [
     Shot(file: "01-dash", shot: "dash", title: "Finish what\nyou start.", sub: "Every side project on a short clock.", hex: 0x46B500, brand: true),
     Shot(file: "02-numbers", shot: "traction", title: "Numbers that\ncome in on their own.", sub: "Revenue and visitors, live from Stripe.", hex: 0x2F6BFF),
     Shot(file: "03-plan", shot: "plan", title: "A deadline for\nevery step.", sub: "Checkpoints, goals and a streak.", hex: 0xF29A16),
-    Shot(file: "04-services", shot: "picker", title: "25+ services,\nconnected.", sub: "Your keys stay in your Keychain.", hex: 0x635BFF),
+    Shot(file: "04-services", shot: "picker", title: "20+ services,\nconnected.", sub: "Your keys stay in your Keychain.", hex: 0x635BFF),
     Shot(file: "05-decide", shot: "verdict", title: "Keep, pivot\nor kill.", sub: "Decide on numbers, not on a feeling.", hex: 0x8A45F5),
     Shot(file: "06-widgets", shot: "board", title: "Always\nin sight.", sub: "Your next deadline on the Home Screen.", hex: 0x14A38B),
 ]
