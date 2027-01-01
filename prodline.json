@@ -98,7 +98,7 @@
     {"id": "deploy-pulse", "title": "Count Vercel and Netlify deploys while building", "stage": "beta", "day": 11, "done": true},
     {"id": "audience-integrations", "title": "Track newsletters, npm, Hacker News, Product Hunt and Bluesky", "stage": "beta", "day": 11, "done": true},
     {"id": "store-listing", "title": "Write App Store listing and screenshots", "stage": "launch", "day": 1, "done": true},
-    {"id": "submit-review", "title": "Submit for App Review", "stage": "launch", "day": 1, "done": false},
+    {"id": "submit-review", "title": "Submit for App Review", "stage": "launch", "day": 1, "done": true},
     {"id": "mac-testflight", "title": "Upload the Mac app to TestFlight", "stage": "launch", "day": 1, "done": true},
     {"id": "brand-green", "title": "Switch the brand color and launch screen to green", "stage": "launch", "day": 1, "done": true},
     {"id": "aso-keywords", "title": "Research ASO keywords, title and subtitle", "stage": "launch", "day": 4, "done": true},
